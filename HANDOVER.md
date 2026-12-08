@@ -1,7 +1,7 @@
 # Telefinch — handover
 
 **Updated:** 8 December 2026
-**Stage:** M0, first custom display and authenticated LAN OTA smoke tests and M1a indoor sensor acquisition passed; M1b next.
+**Stage:** M0, first custom display and authenticated LAN OTA smoke tests and M1a indoor sensor acquisition passed; M1b/M2 combined weather candidate pending verification.
 **State:** Windows 11 desktop detects CH340 on COM4; PlatformIO Core and live serial logs verified. Browser recovery tool recognises COM4 and offers matching HMI firmware; restoration not exercised. First custom firmware built, uploaded and confirmed by serial output and a photograph of the physical display. Authenticated LAN OTA verified by wrong-password rejection, successful transfer, reboot, alternate partition boot and physical display change. M1a indoor sensor firmware deployed and real readings confirmed by user, broadly consistent with another sensor.
 
 ## Project and intent
@@ -32,11 +32,10 @@
 - Original laptop enumeration failure remains unexplained, but no longer blocks development.
 
 ## Next action
-1. Synchronise main; stop if Git pull fails or local tracked changes remain. Verify intended revision before building; stop on build failure before OTA.
-2. M1b: receive and decode external Ruuvi RAWv2 BLE advertisements; keep actual sensor identifier in ignored local configuration. Preserve onboard sensor readings and OTA.
-3. M2: combine indoor/outdoor readings and pressure with ~60-second refresh; defer artistic design until data path works.
-4. Consider a small fail-fast PowerShell deployment wrapper before further routine deployments, as described in the coordination observation below.
-
+1. Pull main only if clean; stop on failure. Add TELEFINCH_RUUVI_MAC to existing ignored include/secrets.h; never replace existing credentials.
+2. Run tools/deploy_ota.ps1 with device IPv4 and expected revision (see OTA.md); wrapper checks clean main, successful pull, expected origin revision, build and OTA-enabled binary before upload.
+3. Confirm indoor readings remain correct, outdoor readings appear within the first few refreshes, local pressure matches sensor app, sample counter increments and BLE age remains fresh. Record running slot. If no data, check MAC, RAWv2 format and proximity; no hardware success claim yet.
+4. After basic data path passes, review artistic display design.
 ## MVP stages
 1. **M0:** environment and device serial port identified, factory recovery route noted.
 2. **M1:** Ruuvi format-5 payload received and decoded; onboard SHT4x read (serial output acceptable).
@@ -114,3 +113,9 @@ The user had locally changed test A to test B to demonstrate OTA. The same chang
 - No individual tool malfunctioned: the integration/workflow failed. A successful build or transfer does not prove that the intended revision was deployed.
 - Proportionate mitigation: require successful sync and build before upload, show/check the intended revision, and stop on dirty tracked files rather than silently overwriting them. Consider a small fail-fast deployment script and visible firmware revision identifier. Do not automate away meaningful human decisions about local edits.
 - User agreed this is useful evidence for the next Mule Method review. Record here only; no changes to the separate Mule Method repository.
+
+## Combined weather MVP candidate (8 December 2026)
+- Uses the pinned Arduino ESP32 3.3.7 BLE API (asynchronous 5-second passive scans about every 10 seconds); results passed by one-element FreeRTOS queue to the main loop. No new external library or flash layout changes.
+- RAWv2 manufacturer data must be 26 bytes (company 99 04, format 05, 24-byte format payload including embedded MAC). Filter exact configured embedded MAC; reject invalid temperature, humidity outside 0–100% and unavailable pressure. Convert pressure to local hPa, not sea-level corrected. BLE broadcasts are unauthenticated. Do not publish actual identifier.
+- Existing SHT4x reader and OTA logic retained. Combined basic display refreshes every 60 seconds; initial screen may wait until next refresh for outdoor reading. Suppress readings after 180 seconds without a valid packet. No artistic design work.
+- Small fail-fast PowerShell wrapper addresses stale-source incident: clean main, fast-forward pull, expected revision matching origin/main, remove previous binary, check build exit and OTA marker, recheck source and invoke existing uploader. No automatic restore/stash. User still verifies screen. Wrapper and BLE firmware not yet tested on Windows/device; coexistence, memory and timing need verification.

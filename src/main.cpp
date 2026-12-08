@@ -1,8 +1,14 @@
-// Telefinch indoor sensor smoke test. Hardware configuration follows Seeed's
+// Telefinch combined weather MVP candidate. Hardware configuration follows Seeed's
 // E1001 Arduino cookbook: https://wiki.seeedstudio.com/reterminal_e10xx_with_arduino/
 #include <Arduino.h>
 #include <SPI.h>
 #include <Wire.h>
+#include <BLEDevice.h>
+#include <BLEScan.h>
+#include <freertos/FreeRTOS.h>
+#include <freertos/queue.h>
+#include <string.h>
+#include "ruuvi_decode.h"
 #include <WiFi.h>
 #include <ArduinoOTA.h>
 #include <esp_ota_ops.h>
@@ -147,6 +153,89 @@ static IndoorReading readIndoor() {
     return reading;
 }
 
+// Passive, time-bounded BLE scans. No pairing, network or cloud required.
+#ifndef TELEFINCH_RUUVI_MAC
+#define TELEFINCH_RUUVI_MAC ""
+#endif
+static uint8_t targetMac[6];
+static QueueHandle_t outdoorQueue = nullptr;
+static BLEScan* scanner = nullptr;
+static bool ruuviConfigured = false;
+static bool ruuviSeen = false;
+static RuuviReading outdoor{};
+static unsigned long lastScan = 0;
+static constexpr unsigned long STALE_MS = 180000UL;
+
+static int hexDigit(char c) {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    return -1;
+}
+
+static bool parseTarget() {
+    const char* mac = TELEFINCH_RUUVI_MAC;
+    if (strlen(mac) != 17) return false;
+    for (int i = 0; i < 6; ++i) {
+        int hi = hexDigit(mac[3*i]);
+        int lo = hexDigit(mac[3*i+1]);
+        if (hi < 0 || lo < 0 || (i < 5 && mac[3*i+2] != ':')) return false;
+        targetMac[i] = uint8_t((hi << 4) | lo);
+    }
+    return true;
+}
+
+class RuuviCallbacks : public BLEAdvertisedDeviceCallbacks {
+    void onResult(BLEAdvertisedDevice device) override {
+        if (!device.haveManufacturerData()) return;
+        const String data = device.getManufacturerData();
+        RuuviReading reading{};
+        if (!decodeRuuvi(reinterpret_cast<const uint8_t*>(data.c_str()),
+                         data.length(), targetMac, reading)) return;
+        reading.receivedMs = millis();
+        // Callback runs in BLE task; queue copies the complete sample safely.
+        xQueueOverwrite(outdoorQueue, &reading);
+    }
+};
+static RuuviCallbacks ruuviCallbacks;
+
+static void startRuuvi() {
+    ruuviConfigured = parseTarget();
+    if (!ruuviConfigured) {
+        Serial0.println("[Telefinch] Ruuvi MAC missing or invalid");
+        return;
+    }
+    outdoorQueue = xQueueCreate(1, sizeof(RuuviReading));
+    if (!outdoorQueue) {
+        Serial0.println("[Telefinch] BLE queue allocation failed");
+        return;
+    }
+    BLEDevice::init("");
+    scanner = BLEDevice::getScan();
+    if (!scanner) return;
+    scanner->setActiveScan(false);
+    scanner->setAdvertisedDeviceCallbacks(&ruuviCallbacks, false);
+    scanner->setInterval(100);
+    scanner->setWindow(50);
+    lastScan = millis() - 10000UL;
+}
+
+static void serviceRuuvi() {
+    if (!scanner) return;
+    RuuviReading reading{};
+    if (xQueueReceive(outdoorQueue, &reading, 0) == pdTRUE) {
+        outdoor = reading;
+        ruuviSeen = true;
+    }
+    if (millis() - lastScan >= 10000UL && !scanner->isScanning()) {
+        lastScan = millis();
+        // Three-argument overload is asynchronous; clears prior scan results.
+        if (!scanner->start(5, nullptr, false)) {
+            Serial0.println("[Telefinch] BLE scan start failed");
+        }
+    }
+}
+
 static void sampleAndDraw() {
     ++sampleNumber;
     const IndoorReading reading = readIndoor();
@@ -157,6 +246,12 @@ static void sampleAndDraw() {
         Serial0.printf("[Telefinch] Indoor sample %lu: %.2f C, %.2f %% RH\n",
                        sampleNumber, reading.temperature, reading.humidity);
     }
+    const unsigned long age = ruuviSeen ? (millis() - outdoor.receivedMs) : 0;
+    const bool fresh = ruuviSeen && age < STALE_MS;
+    if (fresh) {
+        Serial0.printf("[Telefinch] Ruuvi: %.2f C, %.2f %% RH, %.2f hPa\n",
+                       outdoor.temperature, outdoor.humidity, outdoor.pressureHpa);
+    }
     display.setFullWindow();
     display.firstPage();
     do {
@@ -164,32 +259,59 @@ static void sampleAndDraw() {
         display.setTextColor(GxEPD_BLACK);
         display.drawRect(24, 24, 752, 432, GxEPD_BLACK);
         display.setFont(&FreeSansBold24pt7b);
-        display.setCursor(60, 105);
+        display.setCursor(60, 90);
         display.print("Telefinch");
-        display.drawFastHLine(60, 130, 680, GxEPD_BLACK);
+        display.drawFastHLine(60, 112, 680, GxEPD_BLACK);
+        display.drawFastVLine(400, 130, 220, GxEPD_BLACK);
         display.setFont(&FreeSans12pt7b);
-        display.setCursor(60, 177);
-        display.print("Indoor sensor test");
+        display.setCursor(60, 155);
+        display.print("Indoor / SHT4x");
+        display.setCursor(430, 155);
+        display.print("Outdoor / Ruuvi");
         display.setFont(&FreeSansBold24pt7b);
-        display.setCursor(60, 250);
-        if (reading.error) {
-            display.print("Sensor unavailable");
-            display.setFont(&FreeSans12pt7b);
-            display.setCursor(60, 300);
-            display.print(reading.error);
-        } else {
+        if (!reading.error) {
+            display.setCursor(60, 220);
             display.print(reading.temperature, 1);
             display.print(" C");
-            display.setCursor(60, 325);
+            display.setCursor(60, 280);
             display.print(reading.humidity, 1);
-            display.print(" % RH");
+            display.print(" %");
+        } else {
+            display.setFont(&FreeSans12pt7b);
+            display.setCursor(60, 220);
+            display.print("Sensor unavailable");
+        }
+        if (fresh) {
+            display.setFont(&FreeSansBold24pt7b);
+            display.setCursor(430, 220);
+            display.print(outdoor.temperature, 1);
+            display.print(" C");
+            display.setCursor(430, 280);
+            display.print(outdoor.humidity, 1);
+            display.print(" %");
+            display.setFont(&FreeSans12pt7b);
+            display.setCursor(430, 322);
+            display.print(outdoor.pressureHpa, 1);
+            display.print(" hPa (local)");
+        } else {
+            display.setFont(&FreeSans12pt7b);
+            display.setCursor(430, 220);
+            display.print(!ruuviConfigured ? "Set Ruuvi MAC" :
+                          !scanner ? "BLE unavailable" :
+                          ruuviSeen ? "Reading stale" : "Waiting for Ruuvi");
         }
         display.setFont(&FreeSans12pt7b);
+        display.drawFastHLine(60, 350, 680, GxEPD_BLACK);
         display.setCursor(60, 385);
         display.print("Sample ");
         display.print(sampleNumber);
-        display.print(" / 60 s refresh / ");
+        display.print(" / 60 s / ");
         display.print(running ? running->label : "unknown slot");
+        if (ruuviSeen) {
+            display.print(" / BLE age ");
+            display.print(age / 1000UL);
+            display.print("s");
+        }
         display.setCursor(60, 425);
 #if TELEFINCH_OTA_ENABLED
         display.print("OTA configured");
@@ -223,6 +345,8 @@ void setup() {
 #else
     Serial0.println("[Telefinch] OTA disabled; offline build");
 #endif
+    startRuuvi();
+    serviceRuuvi();
     lastSample = millis();
     sampleAndDraw();
 }
@@ -231,6 +355,7 @@ void loop() {
 #if TELEFINCH_OTA_ENABLED
     serviceOTA();
 #endif
+    serviceRuuvi();
     if (millis() - lastSample >= REFRESH_MS) {
         lastSample = millis();
         sampleAndDraw();

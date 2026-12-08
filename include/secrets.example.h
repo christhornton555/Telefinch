@@ -4,3 +4,6 @@
 #define TELEFINCH_WIFI_SSID ""
 #define TELEFINCH_WIFI_PASSWORD ""
 #define TELEFINCH_OTA_PASSWORD ""
+
+// Target sensor MAC from Ruuvi app; leave empty to disable external readings.
+#define TELEFINCH_RUUVI_MAC ""

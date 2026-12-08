@@ -26,6 +26,10 @@ Build first; only upload after success. Expected screen depends on firmware revi
 
 ## Wireless update
 
+Recommended routine workflow on Windows: pull successfully first to obtain the script, configure the existing ignored secrets.h with TELEFINCH_RUUVI_MAC (do not overwrite credentials), then run `tools/deploy_ota.ps1 -DeviceIP DEVICE_IP -ExpectedRevision COMMIT_SHA` using the intended commit hash or at least seven hex characters. If local script execution is restricted, use a process-only PowerShell execution policy bypass for this inspected script. Wrapper refuses dirty trees, unexpected revisions, failed builds and offline-only binaries; never automatically discards edits. Physical verification remains necessary.
+
+Manual alternative:
+
 Use only a trusted LAN; never port-forward. Close any serial monitor before USB flashing. Before building, ensure the intended Git revision is checked out and the tracked working tree is clean. Stop if synchronisation fails; do not upload a previous build. Build a new image containing a distinguishable change, then run the following commands sequentially, stopping if the build fails:
 
 ```powershell
