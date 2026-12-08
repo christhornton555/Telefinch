@@ -2,7 +2,7 @@
 
 *A small, quiet household information display.*
 
-Telefinch is an open-source, offline-first e-paper dashboard for the **Seeed Studio reTerminal E1001** (ESP32-S3; 800 × 480 monochrome display). Like its namesake bird, it quietly brings information from the outside world into the home.
+Telefinch is an open-source, offline-first e-paper dashboard for the **Seeed Studio reTerminal E1001** (ESP32-S3; 800 × 480 monochrome display). It quietly brings information from the outside world into the home.
 
 **Status (8 December 2026):** M0 complete; USB serial works on Windows 11 and factory recovery tool recognises device. First custom firmware built, uploaded and physically verified; see [known-good baseline](https://github.com/christhornton555/Telefinch/tree/baseline/first-display-20261208).
 
