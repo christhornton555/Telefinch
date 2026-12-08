@@ -2,7 +2,8 @@
 
 **Now — MVP (first working weather screen)**
 - [x] Identify Windows 10 development tooling and install PlatformIO extension.
-- [ ] Resolve USB enumeration blocker on independent host; verify PlatformIO core/build and factory recovery route. **Paused.**
+- [x] Resolve USB blocker on independent host; verify PlatformIO Core, live serial and availability of factory recovery tool (actual restoration untested).
+- [ ] Verify PlatformIO firmware build.
 - [ ] Confirm Seeed E1001 display example builds and flashes.
 - [ ] Decode BLE Ruuvi RAWv2 weather broadcasts.
 - [ ] Read SHT4x onboard temperature/humidity.

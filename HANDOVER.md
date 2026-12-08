@@ -1,8 +1,8 @@
 # Telefinch — handover
 
-**Updated:** 25 November 2026
-**Stage:** M0 paused by human decision — USB enumeration blocker.
-**State:** GitHub repository initialised and local clone verified by user. Factory Wi-Fi dashboard deployment successful (user report). PlatformIO extension installed; core/build not verified. No custom firmware compilation, flash or sensor decoding yet.
+**Updated:** 8 December 2026
+**Stage:** M0 complete; first custom display build pending.
+**State:** Windows 11 desktop detects CH340 on COM4; PlatformIO Core and live serial logs verified. Browser recovery tool recognises COM4 and offers matching HMI firmware; restoration not exercised. No custom firmware compilation, flash or sensor decoding yet.
 
 ## Project and intent
 - A pleasant, passive e-paper information display named **Telefinch**.
@@ -10,7 +10,7 @@
 - External sensor: RuuviTag with firmware reported as **Ruuvi FW v3.31.1+default**; BLE readings previously observed from an Android phone. Format 5/RAWv2 expected, not yet confirmed by this ESP32.
 - Sensor identity/target: store local identifier privately if needed; do not embed its real MAC in public repository.
 - Internal sensor: E1001 SHT4x temperature/humidity over I²C, documented by Seeed; not yet read.
-- Development: Windows 10 laptop (corrected from earlier Ubuntu assumption). Main PC stability work takes priority.
+- Development: rebuilt Windows 11 desktop; previous Windows 10 laptop diagnostics retained below.
 - Goal: visible live outdoor temperature/humidity/pressure and indoor temperature/humidity; periodic ~60-second display update; USB-powered and offline.
 
 ## M0 evidence (24–25 November 2026)
@@ -23,16 +23,19 @@
 - Root cause remains unknown. Charging and working factory firmware do not exclude a fault in the separate USB data path; Windows/driver issues are also not excluded.
 - No supported initial arbitrary-firmware OTA route was identified in the Seeed documentation reviewed during discussion. SenseCraft dashboard deployment is not equivalent to custom firmware flashing. Do not assume undocumented methods are impossible.
 
-## Restart checklist
-1. Resume when the human chooses, after higher-priority PC stability work.
-2. Pull latest main in the local clone (git pull --ff-only).
-3. Test USB enumeration on a second computer, ideally Windows 11 desktop once stable or Linux if available. Try both USB-C orientations if not already done. No development tools required for enumeration.
-4. Windows: run [System.IO.Ports.SerialPort]::GetPortNames() and inspect Device Manager before/after plugging in. Linux: compare lsusb and check /dev/ttyUSB* and /dev/ttyACM*.
-5. If no enumeration on independent hosts with a known-good data cable, contact Seeed support with the evidence. Do not open the device or attempt unsupported flashing as a default.
-6. Once serial works, verify PlatformIO core/build, confirm factory recovery route, flash the official E1001 display example and proceed to M1/M2.
-7. Prioritise basic authenticated, opt-in OTA after initial USB flashing; preserve offline MVP functionality.
+## M0 evidence (8 December 2026)
+- Windows 11 desktop: Python 3.15.2, Git 2.56.1.windows.2, VS Code 1.149.0; fresh clone.
+- PlatformIO extension installed; after activation/reload, Core 6.2.0 and its managed Python environment verified. The executable is at $env:USERPROFILE\.platformio\penv\Scripts\pio.exe; add its directory to session PATH if desired.
+- Windows and PlatformIO both detect CH340 on COM4 (VID 1A86, PID 7523). Serial monitor at 115200 receives intelligible factory logs after an initial access-denied disconnect and automatic reconnect. Cause of transient disconnect unknown; investigate only if it blocks uploads.
+- Factory HMI 1.2.2 logs show successful dashboard download, LittleFS storage, 800x480 four-level greyscale and ~4.57 s display refresh. No private network identifiers or raw logs retained here.
+- Recovery utility: https://sensecraft.seeed.cc/hmi (Chrome/Edge). User verified COM4 and live logs; offered firmware versions Seeedash 2.0.1, HMI 1.2.2 and TRMNL 1.6.7. HMI 1.2.2 matches installed firmware. Actual restore not tested; full flash may wipe settings.
+- Original laptop enumeration failure remains unexplained, but no longer blocks development.
 
-While paused, the human may explore SenseCraft gallery dashboards for design inspiration; no requirement to do so.
+## Next action
+1. Pull latest main (git pull --ff-only).
+2. Close browser serial connection and PlatformIO monitor before upload.
+3. Inspect official E1001 example and board configuration; create minimal PlatformIO project and build before flashing.
+4. Verify first custom display output physically, then proceed to M1/M2. Prioritise authenticated opt-in OTA after initial USB flash.
 
 ## MVP stages
 1. **M0:** environment and device serial port identified, factory recovery route noted.
@@ -55,3 +58,6 @@ This is a **low-risk lightweight variant** of the current collaboration baseline
 
 ### Observation — responding to a blocker (25 November 2026)
 The human chose to pause rather than spend disproportionate effort on a low-risk project while another priority needs attention. The AI initially assumed Ubuntu and issued incompatible commands; the human corrected the OS, and subsequent diagnostics used PowerShell. Human testing established useful positive and negative evidence, but the cause was not resolved. Preserve the distinction between failure to achieve MVP and failure of the collaboration process. The human suggested that examining responses to failure may yield more insight for Mule Method than a frictionless success. Review later whether the lightweight handover enables efficient restart, whether the diagnostic effort was proportionate, and whether the initial environment assumption could have been avoided. This is an observation, not a validated general rule.
+
+### Observation — resuming after a blocker (8 December 2026)
+After a deliberate pause, the first independent host test detected the USB bridge, and subsequent tests confirmed live serial data. The preserved checkpoint helped resume without repeating the laptop investigation. Root cause was not established. This supports evaluating proportionate pauses and evidence-based restart criteria in the next Mule Method review; it is not proof that pausing is always optimal.
