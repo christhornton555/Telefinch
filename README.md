@@ -22,7 +22,7 @@ Success means **real sensor data appearing on the physical display**, not simply
 
 ## Start here
 
-Read [HANDOVER.md](HANDOVER.md) for the restart checklist and USB diagnostic history. Development now uses Windows 11 with PlatformIO Core 6.2.0. Next: verify the pinned configuration builds, then implement opt-in authenticated OTA before sensor integration.
+Read [HANDOVER.md](HANDOVER.md) for the restart checklist and USB diagnostic history. Development now uses Windows 11 with PlatformIO Core 6.2.0. Pinned configuration builds; OTA candidate pending hardware validation. See [OTA setup](OTA.md) before sensor integration.
 
 ## Useful references
 

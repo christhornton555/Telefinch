@@ -2,7 +2,7 @@
 
 **Updated:** 8 December 2026
 **Stage:** M0 and first custom display smoke test passed.
-**State:** Windows 11 desktop detects CH340 on COM4; PlatformIO Core and live serial logs verified. Browser recovery tool recognises COM4 and offers matching HMI firmware; restoration not exercised. First custom firmware built, uploaded and confirmed by serial output and a photograph of the physical display. Sensor acquisition and OTA remain unimplemented.
+**State:** Windows 11 desktop detects CH340 on COM4; PlatformIO Core and live serial logs verified. Browser recovery tool recognises COM4 and offers matching HMI firmware; restoration not exercised. First custom firmware built, uploaded and confirmed by serial output and a photograph of the physical display. Sensor acquisition remains unimplemented; OTA candidate added, not yet built or tested.
 
 ## Project and intent
 - A pleasant, passive e-paper information display named **Telefinch**.
@@ -32,10 +32,11 @@
 - Original laptop enumeration failure remains unexplained, but no longer blocks development.
 
 ## Next action
-1. Pull latest main (git pull --ff-only).
-2. Build the pinned configuration using `pio run -e reterminal_e1001`; check that the USB CDC redefinition warning is gone. No upload needed solely for this check.
-3. Design and test opt-in authenticated OTA on the local network, without making offline operation dependent on Wi-Fi. Confirm partition layout and capacity before relying on OTA.
-4. Proceed to M1/M2. Close any serial monitor or browser serial connection before USB upload.
+1. Pull latest main (git pull --ff-only); read OTA.md.
+2. Create local ignored include/secrets.h from example, enable OTA and set private credentials.
+3. Build and flash OTA test A over USB. Verify screen and serial partition/IP messages. Never share credentials.
+4. Test rejection with wrong OTA password, then make a visible test B firmware change and upload via LAN using the matching framework uploader. Verify reboot and new running slot, with USB recovery available. OTA not considered passed until this evidence exists.
+5. Proceed to M1/M2 after OTA demonstration.
 
 ## MVP stages
 1. **M0:** environment and device serial port identified, factory recovery route noted.
@@ -76,8 +77,14 @@ After a deliberate pause, the first independent host test detected the USB bridg
 - PlatformIO Core 6.2.0; Seeed platform 1.1.2, commit b791542c0c85ba67ba434df11d0612fe92fe0a2d.
 - Arduino ESP32 3.3.7; framework libraries 5.5.0+sha.87912cd291; Xtensa toolchain 14.2.0+20251107; esptool 5.1.2.
 - Seeed GxEPD2 1.6.9, commit 1100ea37c16b910fd79152f4250c13d802b9c20b; Adafruit GFX 2.0.0; BusIO 1.17.4.
-- Main now pins the two Git dependencies by full commit and the two Adafruit libraries by exact version. Removes redundant ARDUINO_USB_CDC_ON_BOOT override (Serial0 is explicit). No source changes or flash layout changes. Rebuild of this cleanup is pending; transitive platform packages are not independently locked.
+- Main now pins the two Git dependencies by full commit and the two Adafruit libraries by exact version. Removes redundant ARDUINO_USB_CDC_ON_BOOT override (Serial0 is explicit). No source changes or flash layout changes. Rebuild passed on 8 December 2026 (see below); transitive platform packages are not independently locked.
 - esptool reset option deprecation warnings are upstream, non-blocking. No binary archive on GitHub; the tested source and observed versions are preserved.
 
 ### Mule Method observation — successful increment
 The first candidate compiled, uploaded and rendered correctly without firmware-debugging iterations. The user supplied build/flash/serial evidence and a photograph. The earlier pause enabled progress on a different host, but the initial USB failure's root cause remains unknown. Record success separately from the pending OTA and sensor work.
+
+## Pinned build and partition audit — PASS (8 December 2026)
+- User's manual README change at ef8e44d preserved. Pinned configuration rebuilt successfully in 219.03 seconds, RAM 38,276 / 327,680, flash 336,769 / 3,342,336. USB CDC redefinition warnings absent. Cleaned build not separately flashed.
+- Generated partitions.bin decoded with framework gen_esp32part.py: nvs 0x9000 20K; otadata 0xe000 8K; app0 ota_0 0x10000 3264K; app1 ota_1 0x340000 3264K; spiffs 0x670000 1536K; coredump 0x7f0000 64K.
+- Retain existing 8 MB profile/partition geometry, despite 32 MB detected physical flash. Both OTA slots have sufficient space. Runtime partition check and actual OTA transfer pending.
+- OTA candidate uses ArduinoOTA 3.3.7 with explicit local opt-in, password, no mDNS, bounded initial Wi-Fi connection and independent display output. Matching framework espota.py used via local password prompt. Trusted LAN only; not signed/encrypted firmware, not an automatic rollback guarantee. See OTA.md. No build or hardware validation of candidate yet.
