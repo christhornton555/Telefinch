@@ -22,7 +22,7 @@ Success means **real sensor data appearing on the physical display**, not simply
 
 ## Start here
 
-Read [HANDOVER.md](HANDOVER.md) for the restart checklist and USB diagnostic history. Development now uses Windows 11 with PlatformIO Core 6.2.0. Pinned configuration builds; authenticated LAN OTA verified on hardware. See [OTA setup](OTA.md) for development uploads. Next: onboard SHT4x and RuuviTag sensor acquisition.
+Read [HANDOVER.md](HANDOVER.md) for the restart checklist and USB diagnostic history. Development now uses Windows 11 with PlatformIO Core 6.2.0. Pinned configuration builds; authenticated LAN OTA verified on hardware. See [OTA setup](OTA.md) for development uploads. Next: verify the indoor SHT4x display candidate, then integrate RuuviTag. Artistic display design deferred.
 
 ## Useful references
 

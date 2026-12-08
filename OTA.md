@@ -22,7 +22,7 @@ pio run -e reterminal_e1001 -t upload --upload-port COM4
 pio device monitor --port COM4 --baud 115200
 ```
 
-Build first; only upload after success. Expected screen for the current checkpoint: OTA development test B (the original USB bootstrap used test A). Serial should show running and next partitions, followed by the local IP and port 3232. On initial Wi-Fi timeout the screen still works and OTA remains off until reboot. After initial success Wi-Fi auto-reconnect is enabled and the OTA listener is restarted after reconnect. No mDNS: use IP directly.
+Build first; only upload after success. Expected screen depends on firmware revision: the verified OTA checkpoint shows test B; the indoor sensor candidate shows live readings or explicit sensor error. Serial should show running and next partitions, followed by the local IP and port 3232. On initial Wi-Fi timeout the screen still works and OTA remains off until reboot. After initial success Wi-Fi auto-reconnect is enabled and the OTA listener is restarted after reconnect. No mDNS: use IP directly.
 
 ## Wireless update
 

@@ -2,7 +2,7 @@
 
 **Updated:** 8 December 2026
 **Stage:** M0, first custom display and authenticated LAN OTA smoke tests passed; M1 next.
-**State:** Windows 11 desktop detects CH340 on COM4; PlatformIO Core and live serial logs verified. Browser recovery tool recognises COM4 and offers matching HMI firmware; restoration not exercised. First custom firmware built, uploaded and confirmed by serial output and a photograph of the physical display. Authenticated LAN OTA verified by wrong-password rejection, successful transfer, reboot, alternate partition boot and physical display change. Sensor acquisition remains unimplemented.
+**State:** Windows 11 desktop detects CH340 on COM4; PlatformIO Core and live serial logs verified. Browser recovery tool recognises COM4 and offers matching HMI firmware; restoration not exercised. First custom firmware built, uploaded and confirmed by serial output and a photograph of the physical display. Authenticated LAN OTA verified by wrong-password rejection, successful transfer, reboot, alternate partition boot and physical display change. M1a indoor sensor candidate committed; compilation and physical verification pending.
 
 ## Project and intent
 - A pleasant, passive e-paper information display named **Telefinch**.
@@ -32,12 +32,10 @@
 - Original laptop enumeration failure remains unexplained, but no longer blocks development.
 
 ## Next action
-1. Synchronise main. The user's local test B change is now represented remotely; compare local source with origin/main before restoring or pulling. Preserve any other local edits.
-2. M1a: implement and verify onboard SHT4x temperature/humidity readings via serial, preserving OTA. Use the Seeed peripheral documentation to verify bus pins and sensor interface.
-3. M1b: receive and decode external Ruuvi RAWv2 BLE advertisements; keep the actual sensor identifier in ignored local configuration.
-4. M2: render real indoor/outdoor readings with approximately 60-second refresh; keep the offline path independent of Wi-Fi.
-5. Build and upload each increment using the verified LAN uploader (OTA.md); keep USB recovery available. Observe slot alternation on the next update.
-
+1. Synchronise main safely. If the local A-to-B edit is still present, verify that the only difference from HEAD is that edit (already preserved in 05e81c1), then restore that file before pulling. Preserve any other edits.
+2. Build the indoor sensor candidate, confirm OTA-enabled binary, upload via verified LAN workflow (OTA.md). Check real temperature/humidity on screen, sample counter increments after 60 s, running slot app0 and continued OTA reachability. USB serial diagnostics only if needed.
+3. M1b: receive and decode external Ruuvi RAWv2 BLE advertisements; keep actual sensor identifier in ignored local configuration.
+4. M2: combine indoor/outdoor readings and pressure; defer artistic design until data path works.
 ## MVP stages
 1. **M0:** environment and device serial port identified, factory recovery route noted.
 2. **M1:** Ruuvi format-5 payload received and decoded; onboard SHT4x read (serial output acceptable).
@@ -97,3 +95,10 @@ The first candidate compiled, uploaded and rendered correctly without firmware-d
 - Correct password succeeded using PBKDF2-HMAC-SHA256; user reported correct physical display update. Serial recorded OTA start, completion, software reset, successful display draw, running app1, next app0 (3,342,336 bytes), OTA listener restart and recurring heartbeat. First wireless transfer passed.
 - No credentials, IP addresses, device MACs, binary images or raw logs published. OTA is opt-in trusted-LAN development only; encrypted transport, signed firmware, automatic rollback, Wi-Fi timeout/reconnect paths and reverse slot transition not verified by this test. USB recovery remains available; actual factory restoration not exercised.
 - Next increment is real sensor acquisition (SHT4x first, then BLE). Preserve current OTA workflow; no change to flash geometry.
+
+## M1a indoor sensor candidate (8 December 2026)
+- User explicitly deferred artistic display design in favour of basic live readings. Display is the primary test output, so USB serial is optional.
+- Seeed peripheral cookbook confirms I2C SDA GPIO19, SCL GPIO20, address 0x44. Direct Wire transaction (100 kHz, 50 ms timeout) uses SHT4x high precision command 0xFD, 10 ms wait, six bytes and CRC-8 polynomial 0x31/init 0xff for each word. Convert per Sensirion protocol; clamp RH to 0–100%. No new library dependencies or partition changes.
+- Read once at boot and every 60 seconds. On failure show explicit error, no fabricated or stale value. Screen includes sample number, running slot and local IP when connected (not committed). Serial logs retained.
+- OTA service logic unchanged; display refresh can temporarily block the main loop for several seconds, so retry a timed-out upload between refreshes. Panel powerOff after each draw; repeat-refresh behaviour pending hardware verification.
+- Initial Wi-Fi connection may delay first draw by up to 15 seconds, but sensor operation does not require Wi-Fi. No BLE yet. Compare readings for plausibility; onboard sensor can be affected by enclosure/charging heat. Not yet built or deployed.

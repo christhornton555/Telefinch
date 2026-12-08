@@ -1,7 +1,8 @@
-// Telefinch display smoke test. Hardware configuration follows Seeed's
+// Telefinch indoor sensor smoke test. Hardware configuration follows Seeed's
 // E1001 Arduino cookbook: https://wiki.seeedstudio.com/reterminal_e10xx_with_arduino/
 #include <Arduino.h>
 #include <SPI.h>
+#include <Wire.h>
 #include <WiFi.h>
 #include <ArduinoOTA.h>
 #include <esp_ota_ops.h>
@@ -83,6 +84,128 @@ SPIClass epdSPI(HSPI);
 GxEPD2_BW<GxEPD2_750_GDEY075T7, 160> display(
     GxEPD2_750_GDEY075T7(10, 11, 12, 13));
 
+// E1001 onboard SHT4x: Seeed peripheral cookbook, Sensirion SHT4x protocol.
+// https://wiki.seeedstudio.com/reterminal_e10xx_with_arduino_peripherals/
+// High-precision measurement (0xFD), two big-endian words with CRC-8.
+static constexpr uint8_t SHT_ADDRESS = 0x44;
+static constexpr unsigned long REFRESH_MS = 60000UL;
+static bool busReady = false;
+static unsigned long lastSample = 0;
+static unsigned long sampleNumber = 0;
+
+struct IndoorReading {
+    float temperature = 0;
+    float humidity = 0;
+    const char* error = nullptr;
+};
+
+static uint8_t shtCrc(uint8_t a, uint8_t b) {
+    uint8_t crc = 0xff;
+    const uint8_t bytes[] = {a, b};
+    for (uint8_t value : bytes) {
+        crc ^= value;
+        for (int i = 0; i < 8; ++i) {
+            crc = (crc & 0x80) ? uint8_t((crc << 1) ^ 0x31) : uint8_t(crc << 1);
+        }
+    }
+    return crc;
+}
+
+static IndoorReading readIndoor() {
+    IndoorReading reading;
+    if (!busReady) {
+        busReady = Wire.begin(19, 20, 100000);
+        Wire.setTimeOut(50);
+    }
+    if (!busReady) {
+        reading.error = "I2C initialisation failed";
+        return reading;
+    }
+    Wire.beginTransmission(SHT_ADDRESS);
+    Wire.write(uint8_t(0xFD));
+    if (Wire.endTransmission() != 0) {
+        reading.error = "SHT4x command failed";
+        return reading;
+    }
+    delay(10);
+    if (Wire.requestFrom(SHT_ADDRESS, size_t(6)) != 6) {
+        while (Wire.available()) Wire.read();
+        reading.error = "SHT4x short response";
+        return reading;
+    }
+    uint8_t data[6];
+    for (uint8_t& value : data) value = uint8_t(Wire.read());
+    if (shtCrc(data[0], data[1]) != data[2] ||
+        shtCrc(data[3], data[4]) != data[5]) {
+        reading.error = "SHT4x CRC failed";
+        return reading;
+    }
+    const uint16_t t = (uint16_t(data[0]) << 8) | data[1];
+    const uint16_t rh = (uint16_t(data[3]) << 8) | data[4];
+    reading.temperature = -45.0f + 175.0f * t / 65535.0f;
+    reading.humidity = constrain(-6.0f + 125.0f * rh / 65535.0f, 0.0f, 100.0f);
+    return reading;
+}
+
+static void sampleAndDraw() {
+    ++sampleNumber;
+    const IndoorReading reading = readIndoor();
+    const esp_partition_t* running = esp_ota_get_running_partition();
+    if (reading.error) {
+        Serial0.printf("[Telefinch] Indoor sample %lu: %s\n", sampleNumber, reading.error);
+    } else {
+        Serial0.printf("[Telefinch] Indoor sample %lu: %.2f C, %.2f %% RH\n",
+                       sampleNumber, reading.temperature, reading.humidity);
+    }
+    display.setFullWindow();
+    display.firstPage();
+    do {
+        display.fillScreen(GxEPD_WHITE);
+        display.setTextColor(GxEPD_BLACK);
+        display.drawRect(24, 24, 752, 432, GxEPD_BLACK);
+        display.setFont(&FreeSansBold24pt7b);
+        display.setCursor(60, 105);
+        display.print("Telefinch");
+        display.drawFastHLine(60, 130, 680, GxEPD_BLACK);
+        display.setFont(&FreeSans12pt7b);
+        display.setCursor(60, 177);
+        display.print("Indoor sensor test");
+        display.setFont(&FreeSansBold24pt7b);
+        display.setCursor(60, 250);
+        if (reading.error) {
+            display.print("Sensor unavailable");
+            display.setFont(&FreeSans12pt7b);
+            display.setCursor(60, 300);
+            display.print(reading.error);
+        } else {
+            display.print(reading.temperature, 1);
+            display.print(" C");
+            display.setCursor(60, 325);
+            display.print(reading.humidity, 1);
+            display.print(" % RH");
+        }
+        display.setFont(&FreeSans12pt7b);
+        display.setCursor(60, 385);
+        display.print("Sample ");
+        display.print(sampleNumber);
+        display.print(" / 60 s refresh / ");
+        display.print(running ? running->label : "unknown slot");
+        display.setCursor(60, 425);
+#if TELEFINCH_OTA_ENABLED
+        display.print("OTA configured");
+        if (WiFi.status() == WL_CONNECTED) {
+            display.print(" / ");
+            display.print(WiFi.localIP());
+        }
+#else
+        display.print("Offline build");
+#endif
+    } while (display.nextPage());
+    // Keep the controller available for the next refresh; turn off panel power.
+    display.powerOff();
+    Serial0.println("[Telefinch] Display drawing completed");
+}
+
 void setup() {
     Serial0.begin(115200, SERIAL_8N1, 44, 43);
     delay(500);
@@ -94,45 +217,24 @@ void setup() {
     display.epd2.selectSPI(epdSPI, SPISettings(2000000, MSBFIRST, SPI_MODE0));
     display.init(0);
     display.setRotation(0);
-    display.setFullWindow();
-    display.firstPage();
-    do {
-        display.fillScreen(GxEPD_WHITE);
-        display.setTextColor(GxEPD_BLACK);
-        display.drawRect(24, 24, 752, 432, GxEPD_BLACK);
-        display.setFont(&FreeSansBold24pt7b);
-        display.setCursor(60, 130);
-        display.print("Telefinch");
-        display.drawFastHLine(60, 160, 680, GxEPD_BLACK);
-        display.setFont(&FreeSans12pt7b);
-        display.setCursor(60, 215);
-        #if TELEFINCH_OTA_ENABLED
-        display.print("OTA development test B");
-#else
-        display.print("First display test");
-#endif
-        display.setCursor(60, 255);
-        #if TELEFINCH_OTA_ENABLED
-        display.print("E1001 / 800 x 480 / OTA configured");
-#else
-        display.print("E1001 / 800 x 480 / offline");
-#endif
-        display.fillRect(60, 310, 120, 80, GxEPD_BLACK);
-        display.drawRect(200, 310, 120, 80, GxEPD_BLACK);
-    } while (display.nextPage());
-    display.hibernate();
-    Serial0.println("[Telefinch] Display drawing completed");
 #if TELEFINCH_OTA_ENABLED
     startNetwork();
+    serviceOTA();
 #else
     Serial0.println("[Telefinch] OTA disabled; offline build");
 #endif
+    lastSample = millis();
+    sampleAndDraw();
 }
 
 void loop() {
 #if TELEFINCH_OTA_ENABLED
     serviceOTA();
 #endif
+    if (millis() - lastSample >= REFRESH_MS) {
+        lastSample = millis();
+        sampleAndDraw();
+    }
     static unsigned long lastAlive = millis();
     if (millis() - lastAlive >= 5000UL) {
         lastAlive = millis();
