@@ -1,8 +1,8 @@
 # Telefinch — handover
 
 **Updated:** 8 December 2026
-**Stage:** M0 complete; first custom display candidate committed; build pending.
-**State:** Windows 11 desktop detects CH340 on COM4; PlatformIO Core and live serial logs verified. Browser recovery tool recognises COM4 and offers matching HMI firmware; restoration not exercised. No custom firmware compilation, flash or sensor decoding yet.
+**Stage:** M0 and first custom display smoke test passed.
+**State:** Windows 11 desktop detects CH340 on COM4; PlatformIO Core and live serial logs verified. Browser recovery tool recognises COM4 and offers matching HMI firmware; restoration not exercised. First custom firmware built, uploaded and confirmed by serial output and a photograph of the physical display. Sensor acquisition and OTA remain unimplemented.
 
 ## Project and intent
 - A pleasant, passive e-paper information display named **Telefinch**.
@@ -33,9 +33,9 @@
 
 ## Next action
 1. Pull latest main (git pull --ff-only).
-2. Close browser serial connection and PlatformIO monitor before upload.
-3. Inspect official E1001 example and board configuration; create minimal PlatformIO project and build before flashing.
-4. Verify first custom display output physically, then proceed to M1/M2. Prioritise authenticated opt-in OTA after initial USB flash.
+2. Build the pinned configuration using `pio run -e reterminal_e1001`; check that the USB CDC redefinition warning is gone. No upload needed solely for this check.
+3. Design and test opt-in authenticated OTA on the local network, without making offline operation dependent on Wi-Fi. Confirm partition layout and capacity before relying on OTA.
+4. Proceed to M1/M2. Close any serial monitor or browser serial connection before USB upload.
 
 ## MVP stages
 1. **M0:** environment and device serial port identified, factory recovery route noted.
@@ -62,5 +62,22 @@ The human chose to pause rather than spend disproportionate effort on a low-risk
 ### Observation — resuming after a blocker (8 December 2026)
 After a deliberate pause, the first independent host test detected the USB bridge, and subsequent tests confirmed live serial data. The preserved checkpoint helped resume without repeating the laptop investigation. Root cause was not established. This supports evaluating proportionate pauses and evidence-based restart criteria in the next Mule Method review; it is not proof that pausing is always optimal.
 
-## First display candidate
-Root platformio.ini and src/main.cpp use Seeed's documented PlatformIO board configuration and E1001 GxEPD2 pin mapping. Binary monochrome first, grayscale deferred to avoid custom waveform complexity. Dependencies currently follow upstream branches; pin tested versions after build. No build or flash verified. Run `pio run -e reterminal_e1001` first; report output before upload. Serial uses UART0 at 115200. No network or sensor functionality yet.
+## First custom display — PASS (8 December 2026)
+
+- Exact source/configuration flashed: commit `59b0520b58e748c69d49ca76ff96e58a548e15b0`, preserved on branch `baseline/first-display-20261208`. This is the hardware-tested baseline, not the subsequent configuration cleanup.
+- PlatformIO build passed; 38,164 / 327,680 bytes RAM (11.6%), 331,601 / 3,342,336 bytes application flash (9.9%).
+- Upload via `pio run -e reterminal_e1001 -t upload --upload-port COM4` succeeded in 56.82 seconds; all four written regions hash-verified; RTS hard reset succeeded.
+- Serial at 115200 showed normal SPI flash boot, Initialising E1001, Display drawing completed, and recurring Alive messages.
+- User confirmed expected physical output and supplied a photograph showing correct orientation, title, border, divider, text, solid and outlined rectangles. Raw photo and identifying device/network details not published.
+- esptool reported ESP32-S3 revision 0.2, 240 MHz, dual core plus low-power core, BLE 5, 8 MB embedded PSRAM, 40 MHz crystal and auto-detected 32 MB physical flash. Board profile reports 8 MB; actual configured partition layout is not yet audited. Do not change flash geometry solely on this evidence.
+- No OTA, sensor acquisition or grayscale functionality in this build. Factory recovery availability verified previously, actual restoration not tested.
+
+### Observed dependency versions
+- PlatformIO Core 6.2.0; Seeed platform 1.1.2, commit b791542c0c85ba67ba434df11d0612fe92fe0a2d.
+- Arduino ESP32 3.3.7; framework libraries 5.5.0+sha.87912cd291; Xtensa toolchain 14.2.0+20251107; esptool 5.1.2.
+- Seeed GxEPD2 1.6.9, commit 1100ea37c16b910fd79152f4250c13d802b9c20b; Adafruit GFX 2.0.0; BusIO 1.17.4.
+- Main now pins the two Git dependencies by full commit and the two Adafruit libraries by exact version. Removes redundant ARDUINO_USB_CDC_ON_BOOT override (Serial0 is explicit). No source changes or flash layout changes. Rebuild of this cleanup is pending; transitive platform packages are not independently locked.
+- esptool reset option deprecation warnings are upstream, non-blocking. No binary archive on GitHub; the tested source and observed versions are preserved.
+
+### Mule Method observation — successful increment
+The first candidate compiled, uploaded and rendered correctly without firmware-debugging iterations. The user supplied build/flash/serial evidence and a photograph. The earlier pause enabled progress on a different host, but the initial USB failure's root cause remains unknown. Record success separately from the pending OTA and sensor work.

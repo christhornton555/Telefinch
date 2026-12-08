@@ -3,14 +3,15 @@
 **Now — MVP (first working weather screen)**
 - [x] Identify Windows 10 development tooling and install PlatformIO extension.
 - [x] Resolve USB blocker on independent host; verify PlatformIO Core, live serial and availability of factory recovery tool (actual restoration untested).
-- [ ] Verify PlatformIO firmware build.
-- [ ] Confirm Seeed E1001 display example builds and flashes.
+- [x] Verify PlatformIO firmware build.
+- [x] Verify custom E1001 display smoke test builds, flashes and renders on physical device.
+- [ ] Rebuild pinned dependency configuration and confirm compiler warning cleanup.
 - [ ] Decode BLE Ruuvi RAWv2 weather broadcasts.
 - [ ] Read SHT4x onboard temperature/humidity.
 - [ ] Render indoor/outdoor conditions and local pressure with ~60-second refresh.
 
-**High priority after first successful USB flash**
-- [ ] Basic authenticated, opt-in OTA firmware updates; keep offline weather operation independent of Wi-Fi.
+**High priority — next increment**
+- [ ] Basic authenticated, opt-in OTA firmware updates; keep offline weather operation independent of Wi-Fi. Audit flash size/partition layout (32 MB detected vs 8 MB board profile).
 
 **After MVP — only when useful**
 - [ ] Weather forecasts from a suitable public API.

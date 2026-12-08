@@ -4,7 +4,7 @@
 
 Telefinch is an open-source, offline-first e-paper dashboard for the **Seeed Studio reTerminal E1001** (ESP32-S3; 800 × 480 monochrome display). Like its namesake bird, it quietly brings information from the outside world into the home.
 
-**Status (8 December 2026):** M0 complete; USB serial works on Windows 11 and factory recovery tool recognises device. Custom firmware build and flash pending.
+**Status (8 December 2026):** M0 complete; USB serial works on Windows 11 and factory recovery tool recognises device. First custom firmware built, uploaded and physically verified; see [known-good baseline](https://github.com/christhornton555/Telefinch/tree/baseline/first-display-20261208).
 
 ## MVP
 
@@ -22,7 +22,7 @@ Success means **real sensor data appearing on the physical display**, not simply
 
 ## Start here
 
-Read [HANDOVER.md](HANDOVER.md) for the restart checklist and USB diagnostic history. Development now uses Windows 11 with PlatformIO Core 6.2.0. Next: build the official E1001 display example before uploading.
+Read [HANDOVER.md](HANDOVER.md) for the restart checklist and USB diagnostic history. Development now uses Windows 11 with PlatformIO Core 6.2.0. Next: verify the pinned configuration builds, then implement opt-in authenticated OTA before sensor integration.
 
 ## Useful references
 
