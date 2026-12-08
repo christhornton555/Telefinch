@@ -10,8 +10,9 @@
 - [ ] Read SHT4x onboard temperature/humidity.
 - [ ] Render indoor/outdoor conditions and local pressure with ~60-second refresh.
 
-**High priority — next increment**
-- [ ] Basic authenticated, opt-in OTA firmware updates; keep offline weather operation independent of Wi-Fi. Existing two-slot partition layout audited; retain 8 MB profile. Candidate committed; build, USB bootstrap, authentication rejection and wireless update tests pending.
+**Completed development infrastructure**
+- [x] Basic authenticated, opt-in LAN OTA development updates: offline build, password length enforcement, USB bootstrap, wrong-password rejection, successful OTA and alternate slot boot verified. Retain existing 8 MB profile.
+- [ ] Verify offline operation during Wi-Fi failure and reconnection; observe reverse slot transition during next OTA. Automatic rollback not claimed.
 
 **After MVP — only when useful**
 - [ ] Weather forecasts from a suitable public API.

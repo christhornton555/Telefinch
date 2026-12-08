@@ -1,6 +1,6 @@
 # Telefinch — local OTA development
 
-Status: implementation candidate, not yet compiled or tested on hardware.
+Status: first authenticated LAN OTA transfer verified on hardware on 8 December 2026 (test A → B, app0 → app1).
 
 The existing 8 MB partition layout includes two 3264 KiB application slots. No flash layout changes are required. ArduinoOTA is built into Arduino ESP32 3.3.7; use its matching espota.py rather than assuming the platform's uploader uses the same authentication protocol.
 
@@ -22,18 +22,18 @@ pio run -e reterminal_e1001 -t upload --upload-port COM4
 pio device monitor --port COM4 --baud 115200
 ```
 
-Build first; only upload after success. Expected screen: OTA development test A. Serial should show running and next partitions, followed by the local IP and port 3232. On initial Wi-Fi timeout the screen still works and OTA remains off until reboot. After initial success Wi-Fi auto-reconnect is enabled and the OTA listener is restarted after reconnect. No mDNS: use IP directly.
+Build first; only upload after success. Expected screen for the current checkpoint: OTA development test B (the original USB bootstrap used test A). Serial should show running and next partitions, followed by the local IP and port 3232. On initial Wi-Fi timeout the screen still works and OTA remains off until reboot. After initial success Wi-Fi auto-reconnect is enabled and the OTA listener is restarted after reconnect. No mDNS: use IP directly.
 
 ## Wireless update
 
-Use only a trusted LAN; never port-forward. Close any serial monitor before USB flashing. Build a new image containing a visible change (test B), then run:
+Use only a trusted LAN; never port-forward. Close any serial monitor before USB flashing. Build a new image containing a distinguishable change, then run:
 
 ```powershell
 pio run -e reterminal_e1001
 & "$env:USERPROFILE\.platformio\penv\Scripts\python.exe" tools/upload_ota.py DEVICE_IP
 ```
 
-Replace DEVICE_IP with the actual IPv4 address. Password is prompted privately (not a shell argument). Only permit any necessary Windows Firewall inbound TCP 3233 for the uploader on the Private network from the device's IP; do not disable the firewall. Device listens on UDP 3232 and connects back to uploader TCP 3233. First deliberately try an incorrect password with a test candidate, confirm rejection and unchanged display, then use correct password. Confirm upload, visible change and boot in alternate slot (serial if connected). Repeat later to verify slot alternation. Keep USB recovery available.
+Replace DEVICE_IP with the actual IPv4 address. Password is prompted privately (not a shell argument). Only permit any necessary Windows Firewall inbound TCP 3233 for the uploader on the Private network from the device's IP; do not disable the firewall. Device listens on UDP 3232 and connects back to uploader TCP 3233. For initial acceptance testing, deliberately try an incorrect password with a test candidate, confirm rejection and unchanged display, then use correct password. This passed twice during the first OTA test. Routine updates need only the correct password. Confirm upload, visible change and boot in alternate slot (serial if connected). Observe the reverse slot transition on the next update. Keep USB recovery available.
 
 ## Security and limits
 

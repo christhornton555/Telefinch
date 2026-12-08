@@ -1,8 +1,8 @@
 # Telefinch — handover
 
 **Updated:** 8 December 2026
-**Stage:** M0 and first custom display smoke test passed.
-**State:** Windows 11 desktop detects CH340 on COM4; PlatformIO Core and live serial logs verified. Browser recovery tool recognises COM4 and offers matching HMI firmware; restoration not exercised. First custom firmware built, uploaded and confirmed by serial output and a photograph of the physical display. Sensor acquisition remains unimplemented; OTA candidate added, not yet built or tested.
+**Stage:** M0, first custom display and authenticated LAN OTA smoke tests passed; M1 next.
+**State:** Windows 11 desktop detects CH340 on COM4; PlatformIO Core and live serial logs verified. Browser recovery tool recognises COM4 and offers matching HMI firmware; restoration not exercised. First custom firmware built, uploaded and confirmed by serial output and a photograph of the physical display. Authenticated LAN OTA verified by wrong-password rejection, successful transfer, reboot, alternate partition boot and physical display change. Sensor acquisition remains unimplemented.
 
 ## Project and intent
 - A pleasant, passive e-paper information display named **Telefinch**.
@@ -32,11 +32,11 @@
 - Original laptop enumeration failure remains unexplained, but no longer blocks development.
 
 ## Next action
-1. Pull latest main (git pull --ff-only); read OTA.md.
-2. Create local ignored include/secrets.h from example, enable OTA and set private credentials.
-3. Build and flash OTA test A over USB. Verify screen and serial partition/IP messages. Never share credentials.
-4. Test rejection with wrong OTA password, then make a visible test B firmware change and upload via LAN using the matching framework uploader. Verify reboot and new running slot, with USB recovery available. OTA not considered passed until this evidence exists.
-5. Proceed to M1/M2 after OTA demonstration.
+1. Synchronise main. The user's local test B change is now represented remotely; compare local source with origin/main before restoring or pulling. Preserve any other local edits.
+2. M1a: implement and verify onboard SHT4x temperature/humidity readings via serial, preserving OTA. Use the Seeed peripheral documentation to verify bus pins and sensor interface.
+3. M1b: receive and decode external Ruuvi RAWv2 BLE advertisements; keep the actual sensor identifier in ignored local configuration.
+4. M2: render real indoor/outdoor readings with approximately 60-second refresh; keep the offline path independent of Wi-Fi.
+5. Build and upload each increment using the verified LAN uploader (OTA.md); keep USB recovery available. Observe slot alternation on the next update.
 
 ## MVP stages
 1. **M0:** environment and device serial port identified, factory recovery route noted.
@@ -86,5 +86,14 @@ The first candidate compiled, uploaded and rendered correctly without firmware-d
 ## Pinned build and partition audit — PASS (8 December 2026)
 - User's manual README change at ef8e44d preserved. Pinned configuration rebuilt successfully in 219.03 seconds, RAM 38,276 / 327,680, flash 336,769 / 3,342,336. USB CDC redefinition warnings absent. Cleaned build not separately flashed.
 - Generated partitions.bin decoded with framework gen_esp32part.py: nvs 0x9000 20K; otadata 0xe000 8K; app0 ota_0 0x10000 3264K; app1 ota_1 0x340000 3264K; spiffs 0x670000 1536K; coredump 0x7f0000 64K.
-- Retain existing 8 MB profile/partition geometry, despite 32 MB detected physical flash. Both OTA slots have sufficient space. Runtime partition check and actual OTA transfer pending.
-- OTA candidate uses ArduinoOTA 3.3.7 with explicit local opt-in, password, no mDNS, bounded initial Wi-Fi connection and independent display output. Matching framework espota.py used via local password prompt. Trusted LAN only; not signed/encrypted firmware, not an automatic rollback guarantee. See OTA.md. No build or hardware validation of candidate yet.
+- Retain existing 8 MB profile/partition geometry, despite 32 MB detected physical flash. Both OTA slots have sufficient space. Runtime partition check and first OTA transfer passed (see below).
+- OTA candidate uses ArduinoOTA 3.3.7 with explicit local opt-in, password, no mDNS, bounded initial Wi-Fi connection and independent display output. Matching framework espota.py used via local password prompt. Trusted LAN only; not signed/encrypted firmware, not an automatic rollback guarantee. See OTA.md. Build and initial hardware validation passed (see below).
+
+## Authenticated LAN OTA smoke test — PASS (8 December 2026)
+- Candidate base: 5b62ac79116263b8345ff21f3a26cf1a1ef68ed7. Test B is the same source with only the visible A-to-B label change, as reported by the user. Private configuration is not part of Git.
+- Offline-default build passed; binary contained offline diagnostic and not test A. Enabling OTA with a too-short password triggered the intended static assertion. After correcting configuration, enabled build passed in 20.29 seconds, RAM 66,640 / 327,680 (20.3%), flash 989,506 / 3,342,336 (29.6%). Binary string checks confirmed intended enabled path.
+- USB bootstrap: initial COM4 not-found errors before flash writes resolved by using correct USB port. Subsequent upload passed (77.83 seconds), all regions hash verified, reboot and recurring serial heartbeat confirmed. Runtime app0, next app1 (3,342,336 bytes). Wi-Fi connected and 4/4 local pings returned.
+- User built test B by changing the display label locally. Two deliberately incorrect password attempts were rejected; uploader tried modern authentication then legacy fallback, and device logged OTA_AUTH_ERROR (0) and continued its heartbeat.
+- Correct password succeeded using PBKDF2-HMAC-SHA256; user reported correct physical display update. Serial recorded OTA start, completion, software reset, successful display draw, running app1, next app0 (3,342,336 bytes), OTA listener restart and recurring heartbeat. First wireless transfer passed.
+- No credentials, IP addresses, device MACs, binary images or raw logs published. OTA is opt-in trusted-LAN development only; encrypted transport, signed firmware, automatic rollback, Wi-Fi timeout/reconnect paths and reverse slot transition not verified by this test. USB recovery remains available; actual factory restoration not exercised.
+- Next increment is real sensor acquisition (SHT4x first, then BLE). Preserve current OTA workflow; no change to flash geometry.

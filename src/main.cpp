@@ -107,7 +107,7 @@ void setup() {
         display.setFont(&FreeSans12pt7b);
         display.setCursor(60, 215);
         #if TELEFINCH_OTA_ENABLED
-        display.print("OTA development test A");
+        display.print("OTA development test B");
 #else
         display.print("First display test");
 #endif
