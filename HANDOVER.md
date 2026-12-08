@@ -1,7 +1,7 @@
 # Telefinch — handover
 
 **Updated:** 8 December 2026
-**Stage:** M0 complete; first custom display build pending.
+**Stage:** M0 complete; first custom display candidate committed; build pending.
 **State:** Windows 11 desktop detects CH340 on COM4; PlatformIO Core and live serial logs verified. Browser recovery tool recognises COM4 and offers matching HMI firmware; restoration not exercised. No custom firmware compilation, flash or sensor decoding yet.
 
 ## Project and intent
@@ -61,3 +61,6 @@ The human chose to pause rather than spend disproportionate effort on a low-risk
 
 ### Observation — resuming after a blocker (8 December 2026)
 After a deliberate pause, the first independent host test detected the USB bridge, and subsequent tests confirmed live serial data. The preserved checkpoint helped resume without repeating the laptop investigation. Root cause was not established. This supports evaluating proportionate pauses and evidence-based restart criteria in the next Mule Method review; it is not proof that pausing is always optimal.
+
+## First display candidate
+Root platformio.ini and src/main.cpp use Seeed's documented PlatformIO board configuration and E1001 GxEPD2 pin mapping. Binary monochrome first, grayscale deferred to avoid custom waveform complexity. Dependencies currently follow upstream branches; pin tested versions after build. No build or flash verified. Run `pio run -e reterminal_e1001` first; report output before upload. Serial uses UART0 at 115200. No network or sensor functionality yet.
