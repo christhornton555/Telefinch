@@ -7,12 +7,16 @@
 - [x] Verify custom E1001 display smoke test builds, flashes and renders on physical device.
 - [x] Rebuild pinned dependency configuration and confirm compiler warning cleanup.
 - [ ] Decode BLE Ruuvi RAWv2 weather broadcasts.
-- [ ] Read SHT4x onboard temperature/humidity: candidate committed; verify actual readings and repeated 60-second refresh on display.
+- [x] Read SHT4x onboard temperature/humidity: live readings displayed and plausibility checked against another sensor.
+- [ ] Explicitly verify repeated 60-second refresh and running slot if not already observed.
 - [ ] Render indoor/outdoor conditions and local pressure with ~60-second refresh.
 
 **Completed development infrastructure**
 - [x] Basic authenticated, opt-in LAN OTA development updates: offline build, password length enforcement, USB bootstrap, wrong-password rejection, successful OTA and alternate slot boot verified. Retain existing 8 MB profile.
 - [ ] Verify offline operation during Wi-Fi failure and reconnection; observe reverse slot transition during next OTA. Automatic rollback not claimed.
+
+**Small workflow improvement**
+- [ ] Consider fail-fast sync/build/deploy wrapper with revision check; never discard local changes automatically. See handover observation.
 
 **After MVP — only when useful**
 - [ ] Weather forecasts from a suitable public API.

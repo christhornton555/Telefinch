@@ -1,15 +1,15 @@
 # Telefinch — handover
 
 **Updated:** 8 December 2026
-**Stage:** M0, first custom display and authenticated LAN OTA smoke tests passed; M1 next.
-**State:** Windows 11 desktop detects CH340 on COM4; PlatformIO Core and live serial logs verified. Browser recovery tool recognises COM4 and offers matching HMI firmware; restoration not exercised. First custom firmware built, uploaded and confirmed by serial output and a photograph of the physical display. Authenticated LAN OTA verified by wrong-password rejection, successful transfer, reboot, alternate partition boot and physical display change. M1a indoor sensor candidate committed; compilation and physical verification pending.
+**Stage:** M0, first custom display and authenticated LAN OTA smoke tests and M1a indoor sensor acquisition passed; M1b next.
+**State:** Windows 11 desktop detects CH340 on COM4; PlatformIO Core and live serial logs verified. Browser recovery tool recognises COM4 and offers matching HMI firmware; restoration not exercised. First custom firmware built, uploaded and confirmed by serial output and a photograph of the physical display. Authenticated LAN OTA verified by wrong-password rejection, successful transfer, reboot, alternate partition boot and physical display change. M1a indoor sensor firmware deployed and real readings confirmed by user, broadly consistent with another sensor.
 
 ## Project and intent
 - A pleasant, passive e-paper information display named **Telefinch**.
 - Device: **Seeed Studio reTerminal E1001** (800×480 monochrome e-paper, ESP32-S3 with BLE and Wi-Fi). Factory screen seen: SenseCraft HMI Wi-Fi setup prompt.
 - External sensor: RuuviTag with firmware reported as **Ruuvi FW v3.31.1+default**; BLE readings previously observed from an Android phone. Format 5/RAWv2 expected, not yet confirmed by this ESP32.
 - Sensor identity/target: store local identifier privately if needed; do not embed its real MAC in public repository.
-- Internal sensor: E1001 SHT4x temperature/humidity over I²C, documented by Seeed; not yet read.
+- Internal sensor: E1001 SHT4x temperature/humidity over I²C, documented by Seeed; live readings verified on display.
 - Development: rebuilt Windows 11 desktop; previous Windows 10 laptop diagnostics retained below.
 - Goal: visible live outdoor temperature/humidity/pressure and indoor temperature/humidity; periodic ~60-second display update; USB-powered and offline.
 
@@ -32,10 +32,11 @@
 - Original laptop enumeration failure remains unexplained, but no longer blocks development.
 
 ## Next action
-1. Synchronise main safely. If the local A-to-B edit is still present, verify that the only difference from HEAD is that edit (already preserved in 05e81c1), then restore that file before pulling. Preserve any other edits.
-2. Build the indoor sensor candidate, confirm OTA-enabled binary, upload via verified LAN workflow (OTA.md). Check real temperature/humidity on screen, sample counter increments after 60 s, running slot app0 and continued OTA reachability. USB serial diagnostics only if needed.
-3. M1b: receive and decode external Ruuvi RAWv2 BLE advertisements; keep actual sensor identifier in ignored local configuration.
-4. M2: combine indoor/outdoor readings and pressure; defer artistic design until data path works.
+1. Synchronise main; stop if Git pull fails or local tracked changes remain. Verify intended revision before building; stop on build failure before OTA.
+2. M1b: receive and decode external Ruuvi RAWv2 BLE advertisements; keep actual sensor identifier in ignored local configuration. Preserve onboard sensor readings and OTA.
+3. M2: combine indoor/outdoor readings and pressure with ~60-second refresh; defer artistic design until data path works.
+4. Consider a small fail-fast PowerShell deployment wrapper before further routine deployments, as described in the coordination observation below.
+
 ## MVP stages
 1. **M0:** environment and device serial port identified, factory recovery route noted.
 2. **M1:** Ruuvi format-5 payload received and decoded; onboard SHT4x read (serial output acceptable).
@@ -102,3 +103,14 @@ The first candidate compiled, uploaded and rendered correctly without firmware-d
 - Read once at boot and every 60 seconds. On failure show explicit error, no fabricated or stale value. Screen includes sample number, running slot and local IP when connected (not committed). Serial logs retained.
 - OTA service logic unchanged; display refresh can temporarily block the main loop for several seconds, so retry a timed-out upload between refreshes. Panel powerOff after each draw; repeat-refresh behaviour pending hardware verification.
 - Initial Wi-Fi connection may delay first draw by up to 15 seconds, but sensor operation does not require Wi-Fi. No BLE yet. Compare readings for plausibility; onboard sensor can be affected by enclosure/charging heat. Not yet built or deployed.
+
+## M1a indoor sensor verification — PASS (8 December 2026)
+- Firmware source: 6fef3698bc61f218b3e790cab00ed5e16a3e55b3. Following correction of the local Git state, user reports correct live display output and temperature/humidity readings broadly consistent with another sensor.
+- This is a plausibility comparison, not calibration. Exact readings, sample counter progression and running partition were not separately reported; do not claim those individual checks independently verified. Wi-Fi failure/reconnection and automatic rollback remain untested.
+- No changes to firmware in this checkpoint; next step is external RuuviTag acquisition.
+
+### Mule Method observation — local correctness versus end-to-end correctness (8 December 2026)
+The user had locally changed test A to test B to demonstrate OTA. The same change was committed remotely by the AI, but the local working tree was not synchronised before the next feature commit. Git correctly aborted the subsequent pull because the local modification would be overwritten. The human continued with the build and upload commands; both succeeded, but deployed the old test B firmware again. The AI's command sequence did not enforce successful completion of each prerequisite. The unchanged build size and failed pull in the supplied terminal output revealed the cause; comparing against the preserved OTA checkpoint, restoring the already-recorded local edit and pulling the intended revision resolved the issue. User confirmed the indoor sensor firmware then worked.
+- No individual tool malfunctioned: the integration/workflow failed. A successful build or transfer does not prove that the intended revision was deployed.
+- Proportionate mitigation: require successful sync and build before upload, show/check the intended revision, and stop on dirty tracked files rather than silently overwriting them. Consider a small fail-fast deployment script and visible firmware revision identifier. Do not automate away meaningful human decisions about local edits.
+- User agreed this is useful evidence for the next Mule Method review. Record here only; no changes to the separate Mule Method repository.

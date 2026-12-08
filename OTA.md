@@ -26,7 +26,7 @@ Build first; only upload after success. Expected screen depends on firmware revi
 
 ## Wireless update
 
-Use only a trusted LAN; never port-forward. Close any serial monitor before USB flashing. Build a new image containing a distinguishable change, then run:
+Use only a trusted LAN; never port-forward. Close any serial monitor before USB flashing. Before building, ensure the intended Git revision is checked out and the tracked working tree is clean. Stop if synchronisation fails; do not upload a previous build. Build a new image containing a distinguishable change, then run the following commands sequentially, stopping if the build fails:
 
 ```powershell
 pio run -e reterminal_e1001
