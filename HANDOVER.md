@@ -1,13 +1,13 @@
 # Telefinch — handover
 
 **Updated:** 8 December 2026
-**Stage:** M0, first custom display and authenticated LAN OTA smoke tests and M1a indoor sensor acquisition passed; M1b/M2 combined weather candidate pending verification.
-**State:** Windows 11 desktop detects CH340 on COM4; PlatformIO Core and live serial logs verified. Browser recovery tool recognises COM4 and offers matching HMI firmware; restoration not exercised. First custom firmware built, uploaded and confirmed by serial output and a photograph of the physical display. Authenticated LAN OTA verified by wrong-password rejection, successful transfer, reboot, alternate partition boot and physical display change. M1a indoor sensor firmware deployed and real readings confirmed by user, broadly consistent with another sensor.
+**Stage:** M0, first custom display and authenticated LAN OTA smoke tests and M1a indoor sensor acquisition passed; M1b/M2 functional weather MVP passed by user report; extended operation checks pending.
+**State:** Windows 11 desktop detects CH340 on COM4; PlatformIO Core and live serial logs verified. Browser recovery tool recognises COM4 and offers matching HMI firmware; restoration not exercised. First custom firmware built, uploaded and confirmed by serial output and a photograph of the physical display. Authenticated LAN OTA verified by wrong-password rejection, successful transfer, reboot, alternate partition boot and physical display change. M1a indoor sensor firmware deployed and real readings confirmed by user, broadly consistent with another sensor. Combined weather firmware subsequently built and deployed with guarded OTA wrapper; user reports success.
 
 ## Project and intent
 - A pleasant, passive e-paper information display named **Telefinch**.
 - Device: **Seeed Studio reTerminal E1001** (800×480 monochrome e-paper, ESP32-S3 with BLE and Wi-Fi). Factory screen seen: SenseCraft HMI Wi-Fi setup prompt.
-- External sensor: RuuviTag with firmware reported as **Ruuvi FW v3.31.1+default**; BLE readings previously observed from an Android phone. Format 5/RAWv2 expected, not yet confirmed by this ESP32.
+- External sensor: RuuviTag with firmware reported as **Ruuvi FW v3.31.1+default**; BLE readings previously observed from an Android phone. Format 5/RAWv2 decoding implemented; combined display success reported by user.
 - Sensor identity/target: store local identifier privately if needed; do not embed its real MAC in public repository.
 - Internal sensor: E1001 SHT4x temperature/humidity over I²C, documented by Seeed; live readings verified on display.
 - Development: rebuilt Windows 11 desktop; previous Windows 10 laptop diagnostics retained below.
@@ -32,10 +32,11 @@
 - Original laptop enumeration failure remains unexplained, but no longer blocks development.
 
 ## Next action
-1. Pull main only if clean; stop on failure. Add TELEFINCH_RUUVI_MAC to existing ignored include/secrets.h; never replace existing credentials.
-2. Run tools/deploy_ota.ps1 with device IPv4 and expected revision (see OTA.md); wrapper checks clean main, successful pull, expected origin revision, build and OTA-enabled binary before upload.
-3. Confirm indoor readings remain correct, outdoor readings appear within the first few refreshes, local pressure matches sensor app, sample counter increments and BLE age remains fresh. Record running slot. If no data, check MAC, RAWv2 format and proximity; no hardware success claim yet.
-4. After basic data path passes, review artistic display design.
+1. Preserve the functional weather MVP baseline; no reflash needed for this documentation checkpoint.
+2. Observe normal operation: sample counter increments, BLE age stays fresh, readings remain plausible; compare outdoor pressure with local (not sea-level corrected) sensor reading. Record actual running slot if useful. Verify stale indication, Wi-Fi outage and reconnect separately.
+3. Discuss artistic display design with the human before implementing it. Avoid adding unrelated features until desired.
+4. Use the verified Windows process-only deployment command in OTA.md with the intended revision. Stop if Git synchronisation fails or local tracked changes remain.
+
 ## MVP stages
 1. **M0:** environment and device serial port identified, factory recovery route noted.
 2. **M1:** Ruuvi format-5 payload received and decoded; onboard SHT4x read (serial output acceptable).
@@ -119,3 +120,11 @@ The user had locally changed test A to test B to demonstrate OTA. The same chang
 - RAWv2 manufacturer data must be 26 bytes (company 99 04, format 05, 24-byte format payload including embedded MAC). Filter exact configured embedded MAC; reject invalid temperature, humidity outside 0–100% and unavailable pressure. Convert pressure to local hPa, not sea-level corrected. BLE broadcasts are unauthenticated. Do not publish actual identifier.
 - Existing SHT4x reader and OTA logic retained. Combined basic display refreshes every 60 seconds; initial screen may wait until next refresh for outdoor reading. Suppress readings after 180 seconds without a valid packet. No artistic design work.
 - Small fail-fast PowerShell wrapper addresses stale-source incident: clean main, fast-forward pull, expected revision matching origin/main, remove previous binary, check build exit and OTA marker, recheck source and invoke existing uploader. No automatic restore/stash. User still verifies screen. Wrapper and BLE firmware not yet tested on Windows/device; coexistence, memory and timing need verification.
+
+## Functional weather MVP — user-reported PASS (8 December 2026)
+- Tested source revision: 7090263920bcb99dff2f3c4cb844af962ed4c86c. User reports combined weather display worked after wireless deployment. Exact displayed values, sample count progression, BLE age and running slot not supplied separately. Do not claim those individual checks or long-duration resilience independently verified.
+- Initial direct PowerShell invocation blocked by local execution policy, before script ran. Process-only powershell.exe -NoProfile -ExecutionPolicy Bypass -File invocation succeeded; no persistent policy change needed.
+- Local main clean, fast-forward pull succeeded; wrapper printed full intended revision. Build completed in 282.29 seconds. ArduinoOTA, BLE, WiFi, Wire and pinned display dependencies present. Static RAM 69,760 / 327,680 (21.3%); application flash 1,245,466 / 3,342,336 (37.3%). Runtime heap headroom not measured.
+- PBKDF2-HMAC-SHA256 authentication and uploader successful return confirmed; user reports successful physical result. No private network identifiers, credentials or raw logs retained. No firmware modifications in this checkpoint.
+- The guarded deployment happy path passed. Deliberate dirty-tree, mismatched-revision and failed-build rejection tests not yet performed. Offline-only operation, stale-data transition, reconnect and extended stability remain follow-up checks.
+- Mule Method observation: after the previous coordination failure, a small deterministic wrapper combined Git/source checks, build and OTA into one workflow. It verified the intended revision during this successful run and reduced manual sequencing. The PowerShell policy blocker was resolved with a scoped invocation. This supports evaluating the mitigation, not claiming every guard has been exercised. Keep observations in Telefinch pending separate Mule Method review.

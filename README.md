@@ -4,7 +4,7 @@
 
 Telefinch is an open-source, offline-first e-paper dashboard for the **Seeed Studio reTerminal E1001** (ESP32-S3; 800 × 480 monochrome display). It quietly brings information from the outside world into the home.
 
-**Status (8 December 2026):** M0 complete; USB serial works on Windows 11 and factory recovery tool recognises device. First custom firmware built, uploaded and physically verified; see [known-good baseline](https://github.com/christhornton555/Telefinch/tree/baseline/first-display-20261208).
+**Status (8 December 2026):** Functional weather MVP built, wirelessly deployed and reported working on hardware. [Tested MVP source](https://github.com/christhornton555/Telefinch/tree/7090263920bcb99dff2f3c4cb844af962ed4c86c). Extended stability and offline failure-mode checks remain pending.
 
 ## MVP
 
@@ -22,7 +22,7 @@ Success means **real sensor data appearing on the physical display**, not simply
 
 ## Start here
 
-Read [HANDOVER.md](HANDOVER.md) for the restart checklist and USB diagnostic history. Development now uses Windows 11 with PlatformIO Core 6.2.0. Pinned configuration builds; authenticated LAN OTA verified on hardware. See [OTA setup](OTA.md) for development uploads. Indoor SHT4x readings verified on hardware. Combined RuuviTag/indoor weather candidate ready for build and hardware test. See OTA.md for guarded deployment. Artistic display design deferred.
+Read [HANDOVER.md](HANDOVER.md) for the restart checklist and USB diagnostic history. Development now uses Windows 11 with PlatformIO Core 6.2.0. Pinned configuration builds; authenticated LAN OTA verified on hardware. See [OTA setup](OTA.md) for development uploads. Indoor SHT4x readings verified on hardware. Combined RuuviTag/indoor weather display reported working. Guarded deployment happy path verified; see OTA.md. Next: human-led artistic display design and proportionate stability checks.
 
 ## Useful references
 

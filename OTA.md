@@ -26,7 +26,13 @@ Build first; only upload after success. Expected screen depends on firmware revi
 
 ## Wireless update
 
-Recommended routine workflow on Windows: pull successfully first to obtain the script, configure the existing ignored secrets.h with TELEFINCH_RUUVI_MAC (do not overwrite credentials), then run `tools/deploy_ota.ps1 -DeviceIP DEVICE_IP -ExpectedRevision COMMIT_SHA` using the intended commit hash or at least seven hex characters. If local script execution is restricted, use a process-only PowerShell execution policy bypass for this inspected script. Wrapper refuses dirty trees, unexpected revisions, failed builds and offline-only binaries; never automatically discards edits. Physical verification remains necessary.
+Recommended routine workflow on Windows: pull successfully first to obtain the script, configure the existing ignored secrets.h with TELEFINCH_RUUVI_MAC (do not overwrite credentials), then run `tools/deploy_ota.ps1 -DeviceIP DEVICE_IP -ExpectedRevision COMMIT_SHA` using the intended commit hash or at least seven hex characters. On the tested Windows host direct script execution was blocked by policy; the following process-only invocation worked (replace placeholders, inspect script first):
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\deploy_ota.ps1 -DeviceIP DEVICE_IP -ExpectedRevision COMMIT_SHA
+```
+
+No permanent execution policy change needed. Wrapper refuses dirty trees, unexpected revisions, failed builds and offline-only binaries; never automatically discards edits. Physical verification remains necessary. The successful deployment path was exercised on 8 December 2026; deliberate guard-failure cases remain untested.
 
 Manual alternative:
 

@@ -1,22 +1,23 @@
 # Telefinch backlog
 
-**Now — MVP (first working weather screen)**
+**Functional MVP — delivered; follow-up verification pending**
 - [x] Identify Windows 10 development tooling and install PlatformIO extension.
 - [x] Resolve USB blocker on independent host; verify PlatformIO Core, live serial and availability of factory recovery tool (actual restoration untested).
 - [x] Verify PlatformIO firmware build.
 - [x] Verify custom E1001 display smoke test builds, flashes and renders on physical device.
 - [x] Rebuild pinned dependency configuration and confirm compiler warning cleanup.
-- [ ] Decode BLE Ruuvi RAWv2 weather broadcasts (candidate committed; hardware test pending).
+- [x] Decode BLE Ruuvi RAWv2 weather broadcasts (combined display success reported by user).
 - [x] Read SHT4x onboard temperature/humidity: live readings displayed and plausibility checked against another sensor.
 - [ ] Explicitly verify repeated 60-second refresh and running slot if not already observed.
-- [ ] Render indoor/outdoor conditions and local pressure with ~60-second refresh (candidate committed).
+- [x] Render indoor/outdoor conditions and local pressure (combined display success reported; sustained refresh remains to be observed).
 
 **Completed development infrastructure**
 - [x] Basic authenticated, opt-in LAN OTA development updates: offline build, password length enforcement, USB bootstrap, wrong-password rejection, successful OTA and alternate slot boot verified. Retain existing 8 MB profile.
 - [ ] Verify offline operation during Wi-Fi failure and reconnection; observe reverse slot transition during next OTA. Automatic rollback not claimed.
 
 **Small workflow improvement**
-- [ ] Fail-fast sync/build/deploy wrapper committed; verify on Windows. Never discard local changes automatically.
+- [x] Fail-fast sync/build/deploy wrapper happy path verified on Windows using process-only execution policy override.
+- [ ] Exercise deliberate guard rejection cases (dirty tree, wrong revision, failed build) without uploading.
 
 **After MVP — only when useful**
 - [ ] Weather forecasts from a suitable public API.
