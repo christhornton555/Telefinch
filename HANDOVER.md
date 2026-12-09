@@ -1,7 +1,7 @@
 # Telefinch — handover
 
 **Updated:** 9 December 2026
-**Stage:** M0, first custom display and authenticated LAN OTA smoke tests and M1a indoor sensor acquisition passed; M1b/M2 functional weather MVP passed by user report; first sustained operation photograph verified; static four-tone almanac proof visually confirmed; live almanac working by user report; revised almanac candidate prepared; hardware verification pending.
+**Stage:** M0, first custom display and authenticated LAN OTA smoke tests and M1a indoor sensor acquisition passed; M1b/M2 functional weather MVP passed by user report; first sustained operation photograph verified; static four-tone almanac proof visually confirmed; live almanac working by user report; revised almanac reported working; lunar-only increment prepared, hardware verification pending.
 **State:** Windows 11 desktop detects CH340 on COM4; PlatformIO Core and live serial logs verified. Browser recovery tool recognises COM4 and offers matching HMI firmware; restoration not exercised. First custom firmware built, uploaded and confirmed by serial output and a photograph of the physical display. Authenticated LAN OTA verified by wrong-password rejection, successful transfer, reboot, alternate partition boot and physical display change. M1a indoor sensor firmware deployed and real readings confirmed by user, broadly consistent with another sensor. Combined weather firmware subsequently built and deployed with guarded OTA wrapper; user reports success.
 
 ## Project and intent
@@ -32,10 +32,9 @@
 - Original laptop enumeration failure remains unexplained, but no longer blocks development.
 
 ## Next action
-1. Pull main cleanly, save the ignored local artwork header almanac_v2.local.h, set TELEFINCH_ALMANAC_PREVIEW 3 and deploy with -ExpectedMode almanac2. Preserve the existing credentials, sensor identifier, coordinates and original artwork files.
-2. Verify live Roman month and Arabic day, indoor/outdoor temperature and RH, pressure, AM/PM solar times, smooth needle and battery candle. Observe repeated redraw and OTA availability. No intentional complete battery discharge required.
-3. Keep lunar phase, forecast, and seasonal/advisory functionality deferred. Four-tone partial refresh, RTC integration, power optimisation and weekday remain separate.
-4. Restore prior live almanac if needed using mode 2/-ExpectedMode almanac.
+1. Pull main cleanly, save separate ignored include/almanac_moon.local.h, retain all existing artwork and secrets. Mode 3 and -ExpectedMode almanac2 unchanged.
+2. Build/deploy with guarded OTA and verify moon phase and label, plus no regression in existing panels. On 9 December 2026 expect New Moon (USNO new moon 00:52 UTC). Continue observing previous battery/date/solar/needle changes; their individual acceptance checks have not been separately reported.
+3. Forecast, current weather and seasonal advisory content still deferred. No new network service or partial refresh implementation.
 
 ## MVP stages
 1. **M0:** environment and device serial port identified, factory recovery route noted.
@@ -151,3 +150,10 @@ User photo confirms static grayscale artwork correctly oriented, visibly detaile
 - Date and solar times share local NTP-derived time and existing location settings. Missing clock/sensor data shown as dashes. Needle 4x4 coverage composited to four levels. Normal display refresh 10 minutes; existing BLE/OTA preserved. Initial acquisition window in mode 3 increased to 20 seconds to allow a second BLE scan.
 - Battery uses documented E1001 GPIO21 enable, GPIO1 ADC, 2x divider, 10 ms settle and median of nine calibrated samples; Seeed published calibration curve, voltage-derived estimated charge rather than precise fuel gauge. Six states: 80–100, 60–79, 40–59, 20–39, 2–19, 0–1 percent. Invalid measurement leaves candle area blank. Read every 15 seconds, early full refresh for critical state with at least 30 seconds between draw attempts, suppress normal redraw while extinguished. Hysteresis: keep extinguished until estimated charge recovers to >=5%. Cannot guarantee final image before cutoff; battery curve and shutdown behavior unverified on this hardware. No deliberate deep discharge required. Partial four-grey refresh remains unimplemented, and its feasibility needs verification.
 - Mode 3 candidate not yet compiled or flashed; original modes 0–2 and guarded OTA recovery retained. No new library dependencies or partition changes. Date weekday, dynamic astronomy/forecast and seasonal/hazard guidance still deferred.
+
+## Revised almanac and lunar-only increment — 9 December 2026
+- User reports revised mode 3 working and looking good; monitoring continues. Individual field checks and critical candle behaviour not separately verified.
+- User approved a more realistic engraved moon based on their reference image, with original surrounding frame retained and 12 phase states using eight conventional captions. Same approved full-disc texture across all phases, with geometric terminator at 30-degree centres and subdued illustrated earthshine. Northern-hemisphere convention, not local limb tilt or libration.
+- Separate ignored almanac_moon.local.h SHA256 82e107ea3c72e5ed3ba33ffb14cd56940579745136260c2773c19fa00fc9fd7e. 32,175 bytes packed tiles including invalid-clock state. Existing v2 header decoded and compared pixel-for-pixel to its template; outside the disc and caption rectangles the template is unchanged in all variants. No change to any previous artwork file, rendering routine, battery, sensors, refresh, solar/date, OTA, partitions or configuration.
+- Approximate lunar elongation calculated from UTC using truncated Meeus lunar longitude terms and solar equation of centre. Nearest 30-degree bucket with wraparound. Host C++11 build and test of new header with stub pixel renderer passed all 60 USNO primary-phase reference timestamps Jan 2026–Mar 2027; max residual about 0.076 degrees at these sample instants. Hourly sweep 31 days exercised all 12 stages in order. Invalid clock selects blank disc with existing unavailable caption. Not a high-precision ephemeris or proof of exact boundary times. Source: https://aa.usno.navy.mil/calculated/moon/phases?date=2026-01-01&format=p&nump=60&submit=Get+Data and USNO December 2026 table.
+- No lunar API calls; uses existing clock sync. Full ESP32 build and physical deployment pending. User explicitly requested no changes beyond moon; forecast and garden still placeholders.

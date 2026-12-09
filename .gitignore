@@ -33,3 +33,5 @@ __pycache__/
 /include/almanac_live.local.h
 
 /include/almanac_v2.local.h
+
+/include/almanac_moon.local.h

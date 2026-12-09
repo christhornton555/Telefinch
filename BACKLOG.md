@@ -27,8 +27,9 @@
 - [x] Static engraved four-tone almanac proof and initial live almanac with ten-minute redraw, reported working on hardware.
 - [ ] Explore alternative Quietly Organic art concepts without modifying working almanac.
 - [ ] Verify needle antialiasing and extended first BLE acquisition window.
-- [ ] Verify revised live almanac: Roman month, Arabic day, six-state candle, AM/PM solar times, smooth needle. Weekday deferred.
-- [ ] Dynamic lunar phase, current weather/forecast illustrations, and hazard/seasonal advisory cartouche (deferred).
+- [x] Revised live almanac reported working and looking good; individual field/critical battery checks remain under observation. Weekday deferred.
+- [ ] Verify lunar-only increment on hardware (12 states, local calculation, eight captions; host checks passed).
+- [ ] Current weather/forecast illustrations and hazard/seasonal advisory cartouche (deferred).
 - [ ] Future wooden frame and wall mounting (human-led).
 - [ ] Optional multi-page button navigation.
 - [ ] Temperature, humidity and pressure history, trends and local SD storage.

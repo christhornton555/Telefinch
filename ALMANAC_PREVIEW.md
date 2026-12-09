@@ -37,3 +37,7 @@ Deploy current main with -ExpectedMode almanac. Screen redraws at boot (bounded 
 ## Revised live almanac (mode 3)
 
 Use `include/almanac_v2.local.h` supplied in chat (ignored; SHA256 d0d7797cf42b8c817b41829b55ffaf51f2fbdd25d09a7d9ff0f9e68f7b3305f6). Preserve the prior artwork files. Set TELEFINCH_ALMANAC_PREVIEW to 3 in existing secrets.h, keeping all coordinates and credentials. Deploy current main using -ExpectedMode almanac2 and its expected revision. Normal redraw every ten minutes; battery checks every 15 seconds, early full redraw at critical charge and no regular redraw while the candle is extinguished. Voltage-based charge estimate is approximate; final refresh cannot be guaranteed. Invalid battery reading leaves candle panel blank. Clock-dependent fields require valid time; forecast/moon/seasonal content explicitly deferred. Return to mode 2 with -ExpectedMode almanac and original local header. Hardware build and validation pending.
+
+### Lunar-only increment (mode 3)
+
+The revised almanac was reported working. Keep existing almanac_v2.local.h and all settings. Save the additional ignored include/almanac_moon.local.h (SHA256 82e107ea3c72e5ed3ba33ffb14cd56940579745136260c2773c19fa00fc9fd7e), then deploy current main as almanac2. Only the disc and phase caption are overlaid. Local approximate elongation selects one of 12 tiles, no additional network calls. Invalid clock shows the unavailable caption. Existing ten-minute refresh unchanged. Host phase and header checks passed; device build and visual confirmation pending.
