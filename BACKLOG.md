@@ -26,13 +26,13 @@
 - [ ] News headlines via RSS.
 - [x] Static engraved four-tone almanac proof and initial live almanac with ten-minute redraw, reported working on hardware.
 - [ ] Explore alternative Quietly Organic art concepts without modifying working almanac.
-- [ ] Antialias barometer needle using four-tone coverage; investigate initial Ruuvi acquisition delay.
-- [ ] In-theme battery indicator and current day/date (deferred).
+- [ ] Verify needle antialiasing and extended first BLE acquisition window.
+- [ ] Verify revised live almanac: Roman month, Arabic day, six-state candle, AM/PM solar times, smooth needle. Weekday deferred.
 - [ ] Dynamic lunar phase, current weather/forecast illustrations, and hazard/seasonal advisory cartouche (deferred).
 - [ ] Future wooden frame and wall mounting (human-led).
 - [ ] Optional multi-page button navigation.
 - [ ] Temperature, humidity and pressure history, trends and local SD storage.
-- [ ] Battery life optimisation and deep sleep.
+- [ ] Battery life optimisation, four-tone partial update feasibility, RTC and deep sleep. Validate voltage-derived battery estimate and critical candle without deliberately deep discharging.
 - [ ] Sensor discovery, support for multiple RuuviTags.
 - [ ] More robust stale data/error handling and reconnect behaviour.
 - [ ] Configuration UI.

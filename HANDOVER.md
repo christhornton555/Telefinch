@@ -1,7 +1,7 @@
 # Telefinch — handover
 
 **Updated:** 9 December 2026
-**Stage:** M0, first custom display and authenticated LAN OTA smoke tests and M1a indoor sensor acquisition passed; M1b/M2 functional weather MVP passed by user report; first sustained operation photograph verified; static four-tone almanac proof visually confirmed; live almanac working by user report; pause implementation for observation and speculative design.
+**Stage:** M0, first custom display and authenticated LAN OTA smoke tests and M1a indoor sensor acquisition passed; M1b/M2 functional weather MVP passed by user report; first sustained operation photograph verified; static four-tone almanac proof visually confirmed; live almanac working by user report; revised almanac candidate prepared; hardware verification pending.
 **State:** Windows 11 desktop detects CH340 on COM4; PlatformIO Core and live serial logs verified. Browser recovery tool recognises COM4 and offers matching HMI firmware; restoration not exercised. First custom firmware built, uploaded and confirmed by serial output and a photograph of the physical display. Authenticated LAN OTA verified by wrong-password rejection, successful transfer, reboot, alternate partition boot and physical display change. M1a indoor sensor firmware deployed and real readings confirmed by user, broadly consistent with another sensor. Combined weather firmware subsequently built and deployed with guarded OTA wrapper; user reports success.
 
 ## Project and intent
@@ -32,10 +32,10 @@
 - Original laptop enumeration failure remains unexplained, but no longer blocks development.
 
 ## Next action
-1. Leave the working live almanac (mode 2, ten-minute refresh) running for everyday observation. No immediate firmware changes or redeployment.
-2. Explore alternative Quietly Organic artistic concepts separately from the working implementation.
-3. When returning to implementation, review user feedback: improve barometer needle antialiasing using four grey levels, investigate first-screen Ruuvi acquisition, and consider in-theme battery indicator and current day/date. Forecast, lunar phase and seasonal/hazard advisory functionality still deferred.
-4. Preserve the original weather mode 0 and static art mode 1. Outstanding resilience and guard rejection tests remain separate.
+1. Pull main cleanly, save the ignored local artwork header almanac_v2.local.h, set TELEFINCH_ALMANAC_PREVIEW 3 and deploy with -ExpectedMode almanac2. Preserve the existing credentials, sensor identifier, coordinates and original artwork files.
+2. Verify live Roman month and Arabic day, indoor/outdoor temperature and RH, pressure, AM/PM solar times, smooth needle and battery candle. Observe repeated redraw and OTA availability. No intentional complete battery discharge required.
+3. Keep lunar phase, forecast, and seasonal/advisory functionality deferred. Four-tone partial refresh, RTC integration, power optimisation and weekday remain separate.
+4. Restore prior live almanac if needed using mode 2/-ExpectedMode almanac.
 
 ## MVP stages
 1. **M0:** environment and device serial port identified, factory recovery route noted.
@@ -144,3 +144,10 @@ User photo confirms static grayscale artwork correctly oriented, visibly detaile
 - User approves the rendered typography and overall antique-print aesthetic. Barometer needle should be antialiased using the available four tones (deferred). Exact sunrise/sunset readings and independent solar accuracy check not reported.
 - User intends to build a wooden frame and wall-mount the display eventually, aiming for an object that visitors may initially mistake for a physical print. Battery indicator and current day/date are requested future refinements, not for immediate implementation.
 - Leave the working firmware untouched while user lives with it and explores Quietly Organic alternatives. No art direction switch or implementation decision has been made.
+
+## Revised almanac candidate — 9 December 2026
+- Human decided to return to the engraved almanac after exploring increasingly abstract Pennine and Japanese ink landscapes. Approved date cartouches (Roman month on left, Arabic day on right), unlabeled candle in lower-right panel, AM/PM solar times and antialiased pressure needle.
+- Source implementation: c85b73a2e88628834a0759542f1161f247809e88. Mode 3 requires separate ignored almanac_v2.local.h, SHA256 d0d7797cf42b8c817b41829b55ffaf51f2fbdd25d09a7d9ff0f9e68f7b3305f6. Native 800x480 image, four discrete levels, two 48 KB base planes and six packed candle tiles. Representative and wide glyph fit and base plane roundtrip checked locally. Local asset supplied to user; no private data in Git. Forecast and lunar captions and seasonal notes explicitly marked unavailable/deferred rather than presenting the illustrative sample text as real information.
+- Date and solar times share local NTP-derived time and existing location settings. Missing clock/sensor data shown as dashes. Needle 4x4 coverage composited to four levels. Normal display refresh 10 minutes; existing BLE/OTA preserved. Initial acquisition window in mode 3 increased to 20 seconds to allow a second BLE scan.
+- Battery uses documented E1001 GPIO21 enable, GPIO1 ADC, 2x divider, 10 ms settle and median of nine calibrated samples; Seeed published calibration curve, voltage-derived estimated charge rather than precise fuel gauge. Six states: 80–100, 60–79, 40–59, 20–39, 2–19, 0–1 percent. Invalid measurement leaves candle area blank. Read every 15 seconds, early full refresh for critical state with at least 30 seconds between draw attempts, suppress normal redraw while extinguished. Hysteresis: keep extinguished until estimated charge recovers to >=5%. Cannot guarantee final image before cutoff; battery curve and shutdown behavior unverified on this hardware. No deliberate deep discharge required. Partial four-grey refresh remains unimplemented, and its feasibility needs verification.
+- Mode 3 candidate not yet compiled or flashed; original modes 0–2 and guarded OTA recovery retained. No new library dependencies or partition changes. Date weekday, dynamic astronomy/forecast and seasonal/hazard guidance still deferred.
