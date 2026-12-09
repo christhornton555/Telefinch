@@ -24,7 +24,13 @@
 - [ ] Date/time synchronisation, day summary.
 - [ ] Calendar summaries with privacy-preserving authentication.
 - [ ] News headlines via RSS.
-- [ ] Better visual design; optional multi-page button navigation.
+- [x] Static engraved four-tone almanac proof and initial live almanac with ten-minute redraw, reported working on hardware.
+- [ ] Explore alternative Quietly Organic art concepts without modifying working almanac.
+- [ ] Antialias barometer needle using four-tone coverage; investigate initial Ruuvi acquisition delay.
+- [ ] In-theme battery indicator and current day/date (deferred).
+- [ ] Dynamic lunar phase, current weather/forecast illustrations, and hazard/seasonal advisory cartouche (deferred).
+- [ ] Future wooden frame and wall mounting (human-led).
+- [ ] Optional multi-page button navigation.
 - [ ] Temperature, humidity and pressure history, trends and local SD storage.
 - [ ] Battery life optimisation and deep sleep.
 - [ ] Sensor discovery, support for multiple RuuviTags.

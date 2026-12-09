@@ -1,7 +1,7 @@
 # Telefinch — handover
 
 **Updated:** 9 December 2026
-**Stage:** M0, first custom display and authenticated LAN OTA smoke tests and M1a indoor sensor acquisition passed; M1b/M2 functional weather MVP passed by user report; first sustained operation photograph verified; static four-tone almanac proof visually confirmed; live almanac candidate pending hardware test.
+**Stage:** M0, first custom display and authenticated LAN OTA smoke tests and M1a indoor sensor acquisition passed; M1b/M2 functional weather MVP passed by user report; first sustained operation photograph verified; static four-tone almanac proof visually confirmed; live almanac working by user report; pause implementation for observation and speculative design.
 **State:** Windows 11 desktop detects CH340 on COM4; PlatformIO Core and live serial logs verified. Browser recovery tool recognises COM4 and offers matching HMI firmware; restoration not exercised. First custom firmware built, uploaded and confirmed by serial output and a photograph of the physical display. Authenticated LAN OTA verified by wrong-password rejection, successful transfer, reboot, alternate partition boot and physical display change. M1a indoor sensor firmware deployed and real readings confirmed by user, broadly consistent with another sensor. Combined weather firmware subsequently built and deployed with guarded OTA wrapper; user reports success.
 
 ## Project and intent
@@ -32,9 +32,10 @@
 - Original laptop enumeration failure remains unexplained, but no longer blocks development.
 
 ## Next action
-1. Live almanac: obtain ignored local asset header, set mode 2 plus approximate local latitude/longitude and timezone, deploy with -ExpectedMode almanac. See ALMANAC_PREVIEW.md.
-2. Observe actual sensor readings, solar times and ten-minute redraws; test continued OTA. User wants to live with design before further changes.
-3. Battery indicator and day/date deferred at user's request. Dynamic forecast, moon, current weather illustrations and hazard/seasonal panel deferred. Original weather mode 0 and static mode 1 retained.
+1. Leave the working live almanac (mode 2, ten-minute refresh) running for everyday observation. No immediate firmware changes or redeployment.
+2. Explore alternative Quietly Organic artistic concepts separately from the working implementation.
+3. When returning to implementation, review user feedback: improve barometer needle antialiasing using four grey levels, investigate first-screen Ruuvi acquisition, and consider in-theme battery indicator and current day/date. Forecast, lunar phase and seasonal/hazard advisory functionality still deferred.
+4. Preserve the original weather mode 0 and static art mode 1. Outstanding resilience and guard rejection tests remain separate.
 
 ## MVP stages
 1. **M0:** environment and device serial port identified, factory recovery route noted.
@@ -137,3 +138,9 @@ Static proof uses 800 x 480 artwork, four levels 0/85/170/255, resized non-propo
 
 ## Live almanac candidate — 9 December 2026
 User photo confirms static grayscale artwork correctly oriented, visibly detailed and legible; user approves style. No exact refresh timings or static mode runtime heap measured. Retain design, defer battery indicator and day/date. Live fields: indoor/outdoor temperature, humidity, local pressure, approximate sunrise/sunset using local NOAA solar equations and NTP time, ten-minute redraw. Render values over a locally supplied blanked four-tone template with native-size serif glyphs. Decorative needle follows local pressure (970–1050 hPa scale), not a weather forecast. Forecast and lunar art explicitly non-live, seasonal panel placeholder. Missing/stale values shown as dashes. No personal coordinates in Git. Requires 96 KB PSRAM for two working planes; no internal RAM framebuffer. BLE and OTA preserved. Repeated grayscale wake/render/sleep and coexistence still untested. No new external library or partition layout changes. Static mode 1 and original live mode 0 retained; mode 2 is guarded as almanac.
+
+## Live almanac hardware observation — 9 December 2026
+- Running firmware source: 886ddd0b1178d71ffd20e2ae8d712a18e0186754. User reports Ruuvi readings absent initially but loaded correctly at the next ten-minute refresh; no diagnosis of the startup acquisition delay yet. This verifies at least one repeat greyscale refresh with live data, not a long-duration test.
+- User approves the rendered typography and overall antique-print aesthetic. Barometer needle should be antialiased using the available four tones (deferred). Exact sunrise/sunset readings and independent solar accuracy check not reported.
+- User intends to build a wooden frame and wall-mount the display eventually, aiming for an object that visitors may initially mistake for a physical print. Battery indicator and current day/date are requested future refinements, not for immediate implementation.
+- Leave the working firmware untouched while user lives with it and explores Quietly Organic alternatives. No art direction switch or implementation decision has been made.
