@@ -2,7 +2,7 @@
 param(
     [Parameter(Mandatory=$true)][string]$DeviceIP,
     [Parameter(Mandatory=$true)][ValidatePattern('^[0-9a-fA-F]{7,40}$')][string]$ExpectedRevision,
-    [ValidateSet('live','preview')][string]$ExpectedMode = 'live'
+    [ValidateSet('live','preview','almanac')][string]$ExpectedMode = 'live'
 )
 $ErrorActionPreference = 'Stop'
 function Invoke-Checked {
@@ -37,7 +37,8 @@ try {
         throw 'OTA not enabled in firmware; refusing wireless upload.'
     }
     $isPreview = $image.Contains('[Telefinch] Static almanac preview')
-    if ($isPreview -ne ($ExpectedMode -eq 'preview')) {
+    $isAlmanac = $image.Contains('[Telefinch] Live almanac mode')
+    if ($isPreview -ne ($ExpectedMode -eq 'preview') -or $isAlmanac -ne ($ExpectedMode -eq 'almanac')) {
         throw "Firmware display mode differs from $ExpectedMode; refusing upload. Check local preview setting."
     }
     Write-Host "Verified display mode: $ExpectedMode"

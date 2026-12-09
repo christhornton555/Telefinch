@@ -7,13 +7,10 @@
 // See licenses/Seeed_GxEPD2-GPL-3.0.txt.
 #include <Arduino.h>
 #include <SPI.h>
-#include "almanac_preview.local.h"
 
 namespace almanac_gray4 {
 static constexpr int CS=10, DC=11, RESET=12, BUSY=13;
 static constexpr size_t planeBytes=800UL*480/8;
-static_assert(sizeof(almanacDtm1)==planeBytes, "Incorrect DTM1 size");
-static_assert(sizeof(almanacDtm2)==planeBytes, "Incorrect DTM2 size");
 static const uint8_t LUT_VCOM_GRAY[] = {
   0x00,0x00,0x06,0x08,0x07,0x01,
   0x00,0x06,0x0A,0x0B,0x0A,0x01,
@@ -88,18 +85,19 @@ class Panel {
         digitalWrite(DC,HIGH);
         spi.endTransaction();
     }
-    template<size_t N> void reg(uint8_t cmd,const uint8_t (&bytes)[N]) {
+    void writeBytes(uint8_t cmd,const uint8_t* bytes,size_t count) {
         command(cmd);
         spi.beginTransaction(settings);
         digitalWrite(DC,HIGH);
         digitalWrite(CS,LOW);
-        for(size_t i=0;i<N;++i) spi.transfer(bytes[i]);
+        for(size_t i=0;i<count;++i) spi.transfer(bytes[i]);
         digitalWrite(CS,HIGH);
         spi.endTransaction();
     }
+    template<size_t N> void reg(uint8_t cmd,const uint8_t (&bytes)[N]) { writeBytes(cmd,bytes,N); }
 public:
     explicit Panel(SPIClass& bus):spi(bus) {}
-    bool show() {
+    bool show(const uint8_t* dtm1,const uint8_t* dtm2) {
         pinMode(CS,OUTPUT); digitalWrite(CS,HIGH);
         pinMode(DC,OUTPUT); digitalWrite(DC,HIGH);
         pinMode(RESET,OUTPUT); digitalWrite(RESET,HIGH);
@@ -131,8 +129,8 @@ public:
         reg(0x23,LUT_WK_GRAY);
         reg(0x24,LUT_KK_GRAY);
         // E1001 inverted grey values, low bit DTM1, high bit DTM2.
-        reg(0x10,almanacDtm1);
-        reg(0x13,almanacDtm2);
+        writeBytes(0x10,dtm1,planeBytes);
+        writeBytes(0x13,dtm2,planeBytes);
         command(0x12); delay(100);
         if(!ready()) return false;
         command(0x02);

@@ -27,3 +27,9 @@ encoding: invert logical level (3-level), DTM1 low bit, DTM2 high bit, MSB leftm
 Physical reflectance may differ from digital preview. No runtime framebuffer.
 Driver adaptation uses upstream GPL-3.0 example from pinned Seeed library;
 license in licenses/. New code and revised guard not yet hardware tested.
+
+## Live almanac (mode 2)
+
+Static proof visually approved on 9 December 2026. Save the separately supplied `almanac_live.local.h` in include/ (ignored). It contains the exact-size artwork and rasterised serif glyphs, not a font file. In existing secrets.h set TELEFINCH_ALMANAC_PREVIEW to 2, add TELEFINCH_LATITUDE and TELEFINCH_LONGITUDE (decimal degrees, longitude east-positive), and optionally TELEFINCH_TIMEZONE (defaults to UK GMT/BST). Do not commit coordinates or overwrite secrets.
+
+Deploy current main with -ExpectedMode almanac. Screen redraws at boot (bounded wait for initial data) and every ten minutes; BLE scans continue between redraws. NTP via pool.ntp.org when Wi-Fi connects at boot; solar times calculated locally, approximate standard horizon rather than local terrain. Missing clock or sensor readings show dashes; actual lunar phase, forecast, current weather and seasonal notes not implemented. The illustrated barometer needle reflects local pressure, not a prediction. Battery and date deferred. Restore previous dashboard with mode 0/-ExpectedMode live; static image with mode 1/-ExpectedMode preview and original asset. Build, repeat greyscale refresh, and live operation not yet verified on hardware.

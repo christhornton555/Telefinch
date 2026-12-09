@@ -19,10 +19,31 @@
 #ifndef TELEFINCH_ALMANAC_PREVIEW
 #define TELEFINCH_ALMANAC_PREVIEW 0
 #endif
-#if TELEFINCH_ALMANAC_PREVIEW
+#if TELEFINCH_ALMANAC_PREVIEW == 1
 #if !__has_include("almanac_preview.local.h")
 #error "Preview enabled but include/almanac_preview.local.h is missing"
 #endif
+#include "almanac_preview.local.h"
+#endif
+#if TELEFINCH_ALMANAC_PREVIEW == 2
+#if !__has_include("almanac_live.local.h")
+#error "Live almanac needs include/almanac_live.local.h"
+#endif
+#include "almanac_live.h"
+#ifndef TELEFINCH_LATITUDE
+#error "Set TELEFINCH_LATITUDE in secrets.h"
+#endif
+#ifndef TELEFINCH_LONGITUDE
+#error "Set TELEFINCH_LONGITUDE in secrets.h"
+#endif
+#ifndef TELEFINCH_TIMEZONE
+#define TELEFINCH_TIMEZONE "GMT0BST,M3.5.0/1,M10.5.0/2"
+#endif
+#endif
+#if TELEFINCH_ALMANAC_PREVIEW != 0 && TELEFINCH_ALMANAC_PREVIEW != 1 && TELEFINCH_ALMANAC_PREVIEW != 2
+#error "Invalid almanac mode"
+#endif
+#if TELEFINCH_ALMANAC_PREVIEW
 #include "almanac_gray4.h"
 #endif
 
@@ -104,7 +125,7 @@ GxEPD2_BW<GxEPD2_750_GDEY075T7, 160> display(
 // https://wiki.seeedstudio.com/reterminal_e10xx_with_arduino_peripherals/
 // High-precision measurement (0xFD), two big-endian words with CRC-8.
 static constexpr uint8_t SHT_ADDRESS = 0x44;
-static constexpr unsigned long REFRESH_MS = 60000UL;
+static constexpr unsigned long REFRESH_MS = TELEFINCH_ALMANAC_PREVIEW == 2 ? 600000UL : 60000UL;
 static bool busReady = false;
 static unsigned long lastSample = 0;
 static unsigned long sampleNumber = 0;
@@ -262,6 +283,30 @@ static void sampleAndDraw() {
         Serial0.printf("[Telefinch] Ruuvi: %.2f C, %.2f %% RH, %.2f hPa\n",
                        outdoor.temperature, outdoor.humidity, outdoor.pressureHpa);
     }
+#if TELEFINCH_ALMANAC_PREVIEW == 2
+    if(!almanac_live::beginFrame()) {
+        Serial0.println("[Telefinch] Almanac PSRAM allocation failed");
+        return;
+    }
+    char value[32],rise[6],set[6];
+    snprintf(value,sizeof(value),reading.error?"--":"%.1f ~C",reading.temperature);
+    almanac_live::field(value,128,177,230,205);
+    snprintf(value,sizeof(value),reading.error?"--":"%.1f %% RH",reading.humidity);
+    almanac_live::field(value,130,232,232,258);
+    snprintf(value,sizeof(value),fresh?"%.1f ~C":"--",outdoor.temperature);
+    almanac_live::field(value,456,177,588,206);
+    snprintf(value,sizeof(value),fresh?"%.1f %% RH":"--",outdoor.humidity);
+    almanac_live::field(value,456,232,588,258);
+    snprintf(value,sizeof(value),fresh?"%.1f":"--",outdoor.pressureHpa);
+    almanac_live::field(value,298,236,378,258);
+    if(fresh) almanac_live::pointer(outdoor.pressureHpa);
+    almanac_live::solarTimes(time(nullptr),TELEFINCH_LATITUDE,TELEFINCH_LONGITUDE,rise,set);
+    almanac_live::field(rise,217,304,306,327);
+    almanac_live::field(set,358,304,445,327);
+    Serial0.printf("[Telefinch] Almanac sample %lu, sunrise %s, sunset %s\n",sampleNumber,rise,set);
+    almanac_gray4::Panel panel(epdSPI);
+    panel.show(almanac_live::frame,almanac_live::frame+almanac_live::planeSize);
+#else
     display.setFullWindow();
     display.firstPage();
     do {
@@ -336,13 +381,14 @@ static void sampleAndDraw() {
     // Keep the controller available for the next refresh; turn off panel power.
     display.powerOff();
     Serial0.println("[Telefinch] Display drawing completed");
+#endif
 }
 
 void setup() {
     Serial0.begin(115200, SERIAL_8N1, 44, 43);
     delay(500);
     Serial0.println("[Telefinch] Initialising E1001");
-#if TELEFINCH_ALMANAC_PREVIEW
+#if TELEFINCH_ALMANAC_PREVIEW == 1
 #if TELEFINCH_OTA_ENABLED
     startNetwork();
     serviceOTA();
@@ -351,9 +397,10 @@ void setup() {
 #endif
     Serial0.println("[Telefinch] Static almanac preview");
     almanac_gray4::Panel panel(epdSPI);
-    panel.show();
+    panel.show(almanacDtm1,almanacDtm2);
     return;
 #endif
+#if TELEFINCH_ALMANAC_PREVIEW == 0
     pinMode(12, OUTPUT);
     pinMode(11, OUTPUT);
     pinMode(10, OUTPUT);
@@ -361,6 +408,7 @@ void setup() {
     display.epd2.selectSPI(epdSPI, SPISettings(2000000, MSBFIRST, SPI_MODE0));
     display.init(0);
     display.setRotation(0);
+#endif
 #if TELEFINCH_OTA_ENABLED
     startNetwork();
     serviceOTA();
@@ -369,6 +417,24 @@ void setup() {
 #endif
     startRuuvi();
     serviceRuuvi();
+#if TELEFINCH_ALMANAC_PREVIEW == 2
+    Serial0.println("[Telefinch] Live almanac mode");
+    setenv("TZ",TELEFINCH_TIMEZONE,1);
+    tzset();
+#if TELEFINCH_OTA_ENABLED
+    if(WiFi.status()==WL_CONNECTED)
+        configTzTime(TELEFINCH_TIMEZONE,"pool.ntp.org");
+#endif
+    // Bounded first sample acquisition; keep OTA and BLE serviced.
+    const unsigned long waitStart=millis();
+    while(millis()-waitStart<10000UL && (!ruuviSeen || time(nullptr)<1704067200LL)) {
+#if TELEFINCH_OTA_ENABLED
+        serviceOTA();
+#endif
+        serviceRuuvi();
+        delay(20);
+    }
+#endif
     lastSample = millis();
     sampleAndDraw();
 }
@@ -377,7 +443,7 @@ void loop() {
 #if TELEFINCH_OTA_ENABLED
     serviceOTA();
 #endif
-#if !TELEFINCH_ALMANAC_PREVIEW
+#if TELEFINCH_ALMANAC_PREVIEW != 1
     serviceRuuvi();
     if (millis() - lastSample >= REFRESH_MS) {
         lastSample = millis();

@@ -1,7 +1,7 @@
 # Telefinch — handover
 
 **Updated:** 9 December 2026
-**Stage:** M0, first custom display and authenticated LAN OTA smoke tests and M1a indoor sensor acquisition passed; M1b/M2 functional weather MVP passed by user report; first sustained operation photograph verified; static almanac proof candidate prepared.
+**Stage:** M0, first custom display and authenticated LAN OTA smoke tests and M1a indoor sensor acquisition passed; M1b/M2 functional weather MVP passed by user report; first sustained operation photograph verified; static four-tone almanac proof visually confirmed; live almanac candidate pending hardware test.
 **State:** Windows 11 desktop detects CH340 on COM4; PlatformIO Core and live serial logs verified. Browser recovery tool recognises COM4 and offers matching HMI firmware; restoration not exercised. First custom firmware built, uploaded and confirmed by serial output and a photograph of the physical display. Authenticated LAN OTA verified by wrong-password rejection, successful transfer, reboot, alternate partition boot and physical display change. M1a indoor sensor firmware deployed and real readings confirmed by user, broadly consistent with another sensor. Combined weather firmware subsequently built and deployed with guarded OTA wrapper; user reports success.
 
 ## Project and intent
@@ -32,9 +32,9 @@
 - Original laptop enumeration failure remains unexplained, but no longer blocks development.
 
 ## Next action
-1. Follow ALMANAC_PREVIEW.md: pull, save ignored local image header, enable preview in secrets.h and deploy with -ExpectedMode preview. Check actual four greys, orientation, contrast and legibility.
-2. Restore live mode by setting TELEFINCH_ALMANAC_PREVIEW 0 and deploying current main with -ExpectedMode live. Keep credentials; USB recovery available.
-3. Review artistic feedback before building dynamic almanac. Outstanding stale-data, Wi-Fi failure/reconnect and guard rejection tests remain separate.
+1. Live almanac: obtain ignored local asset header, set mode 2 plus approximate local latitude/longitude and timezone, deploy with -ExpectedMode almanac. See ALMANAC_PREVIEW.md.
+2. Observe actual sensor readings, solar times and ten-minute redraws; test continued OTA. User wants to live with design before further changes.
+3. Battery indicator and day/date deferred at user's request. Dynamic forecast, moon, current weather illustrations and hazard/seasonal panel deferred. Original weather mode 0 and static mode 1 retained.
 
 ## MVP stages
 1. **M0:** environment and device serial port identified, factory recovery route noted.
@@ -134,3 +134,6 @@ User photograph shows sample 337, app0, BLE age 6 s and plausible indoor/outdoor
 ## Static almanac proof (9 December 2026)
 Human selected Natural Philosopher's Almanac: engraved household register with dynamic forecast/weather art, lunar phase, sunrise/sunset and instrument details planned. General advisory cartouche supersedes frost-only panel: significant weather hazards (frost/ice, intense sun, rain, fog etc.) take precedence over seasonal almanac advice. No car-cover imperative.
 Static proof uses 800 x 480 artwork, four levels 0/85/170/255, resized non-proportionally to fit screen; no added dithering selected for legibility. Local two-plane header (96,000 bytes payload) supplied outside Git, verified roundtrip. Driver adapts pinned Seeed Gray4 example; bounded BUSY waits, one refresh, panel sleep, no BLE/sensor sampling in preview. OTA starts before rendering and remains serviced after the attempt. Default live path retained. New deployment guard checks expected mode (default live). No new libraries or partition changes. Firmware and revised guard not yet tested. All mock-up content is static, not live data. See ALMANAC_PREVIEW.md.
+
+## Live almanac candidate — 9 December 2026
+User photo confirms static grayscale artwork correctly oriented, visibly detailed and legible; user approves style. No exact refresh timings or static mode runtime heap measured. Retain design, defer battery indicator and day/date. Live fields: indoor/outdoor temperature, humidity, local pressure, approximate sunrise/sunset using local NOAA solar equations and NTP time, ten-minute redraw. Render values over a locally supplied blanked four-tone template with native-size serif glyphs. Decorative needle follows local pressure (970–1050 hPa scale), not a weather forecast. Forecast and lunar art explicitly non-live, seasonal panel placeholder. Missing/stale values shown as dashes. No personal coordinates in Git. Requires 96 KB PSRAM for two working planes; no internal RAM framebuffer. BLE and OTA preserved. Repeated grayscale wake/render/sleep and coexistence still untested. No new external library or partition layout changes. Static mode 1 and original live mode 0 retained; mode 2 is guarded as almanac.

@@ -29,3 +29,5 @@ __pycache__/
 
 # Locally supplied static artwork proof
 /include/almanac_preview.local.h
+
+/include/almanac_live.local.h
