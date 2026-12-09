@@ -8,7 +8,7 @@
 // Target sensor MAC from Ruuvi app; leave empty to disable external readings.
 #define TELEFINCH_RUUVI_MAC ""
 
-// 0 = original weather dashboard, 1 = static proof, 2 = live almanac.
+// 0 = original weather dashboard, 1 = static proof, 2 = original live almanac, 3 = revised live almanac.
 #define TELEFINCH_ALMANAC_PREVIEW 0
 
 // Set locally for live almanac; latitude/longitude in decimal degrees.

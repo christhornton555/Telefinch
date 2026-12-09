@@ -2,7 +2,7 @@
 param(
     [Parameter(Mandatory=$true)][string]$DeviceIP,
     [Parameter(Mandatory=$true)][ValidatePattern('^[0-9a-fA-F]{7,40}$')][string]$ExpectedRevision,
-    [ValidateSet('live','preview','almanac')][string]$ExpectedMode = 'live'
+    [ValidateSet('live','preview','almanac','almanac2')][string]$ExpectedMode = 'live'
 )
 $ErrorActionPreference = 'Stop'
 function Invoke-Checked {
@@ -38,7 +38,8 @@ try {
     }
     $isPreview = $image.Contains('[Telefinch] Static almanac preview')
     $isAlmanac = $image.Contains('[Telefinch] Live almanac mode')
-    if ($isPreview -ne ($ExpectedMode -eq 'preview') -or $isAlmanac -ne ($ExpectedMode -eq 'almanac')) {
+    $isAlmanac2 = $image.Contains('[Telefinch] Revised almanac mode')
+    if ($isPreview -ne ($ExpectedMode -eq 'preview') -or $isAlmanac -ne ($ExpectedMode -eq 'almanac') -or $isAlmanac2 -ne ($ExpectedMode -eq 'almanac2')) {
         throw "Firmware display mode differs from $ExpectedMode; refusing upload. Check local preview setting."
     }
     Write-Host "Verified display mode: $ExpectedMode"

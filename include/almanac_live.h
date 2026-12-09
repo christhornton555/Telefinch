@@ -4,7 +4,11 @@
 #include <math.h>
 #include <time.h>
 #include <string.h>
+#if TELEFINCH_ALMANAC_PREVIEW == 3
+#include "almanac_v2.local.h"
+#else
 #include "almanac_live.local.h"
+#endif
 
 // Approximate standard-horizon solar events, NOAA general solar equations.
 // https://gml.noaa.gov/grad/solcalc/solareqns.PDF
@@ -98,4 +102,53 @@ inline bool solarTimes(time_t now,double lat,double lon,char (&rise)[6],char (&s
     }
     return true;
 }
+
+#if TELEFINCH_ALMANAC_PREVIEW == 3
+static_assert(almanac_art::layoutVersion==2,"Incorrect artwork header");
+static_assert(sizeof(almanac_art::base0)==planeSize&&sizeof(almanac_art::base1)==planeSize,"Invalid artwork planes");
+inline uint8_t levelAt(int x,int y) {
+    const size_t i=y*100+x/8;
+    const uint8_t m=0x80>>(x%8);
+    return 3-(((frame[i]&m)?1:0)+((frame[i+planeSize]&m)?2:0));
+}
+inline void smoothPointer(float pressure) {
+    const double angle=(-165.0+150.0*constrain((pressure-970.0f)/80.0f,0.0f,1.0f))*PI/180.0;
+    const double ux=cos(angle),uy=sin(angle);
+    for(int y=190;y<240;++y) for(int x=295;x<380;++x) {
+        int coverage=0;
+        for(int j=0;j<4;++j) for(int i=0;i<4;++i) {
+            const double dx=x+(i+0.5)/4.0-337.5,dy=y+(j+0.5)/4.0-231.5;
+            const double t=dx*ux+dy*uy,v=fabs(-dx*uy+dy*ux);
+            if(t>=6&&t<=36&&v<=1.35*(36-t)/30+0.15) ++coverage;
+        }
+        if(coverage) pixel(x,y,(levelAt(x,y)*(16-coverage)+8)/16);
+    }
+}
+inline void candle(int stage) {
+    if(stage<0||stage>5) return;
+    const uint8_t* tile=almanac_art::candles[stage];
+    for(int y=0;y<almanac_art::candleH;++y) for(int x=0;x<almanac_art::candleW;++x) {
+        const int i=y*almanac_art::candleW+x;
+        pixel(almanac_art::candleX+x,almanac_art::candleY+y,(tile[i/4]>>(6-2*(i%4)))&3);
+    }
+}
+inline void dateFields(time_t now) {
+    const char* months[]={"I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"};
+    struct tm local{};
+    char day[4]="--";
+    const char* month="--";
+    if(now>=1704067200LL&&localtime_r(&now,&local)&&local.tm_mon>=0&&local.tm_mon<12&&local.tm_mday>=1&&local.tm_mday<=31) {
+        month=months[local.tm_mon];snprintf(day,sizeof(day),"%d",local.tm_mday);
+    }
+    field(month,129,27,188,60);field(day,619,27,661,60);
+}
+inline void clock12(const char* raw,char (&result)[10]) {
+    int hour=-1,minute=-1;
+    if(sscanf(raw,"%d:%d",&hour,&minute)!=2||hour<0||hour>23||minute<0||minute>59) {
+        strcpy(result,"--:--");return;
+    }
+    snprintf(result,sizeof(result),"%d:%02d %s",hour%12?hour%12:12,minute,hour<12?"AM":"PM");
+}
+#endif
+
 } // namespace almanac_live

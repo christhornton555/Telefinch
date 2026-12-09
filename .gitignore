@@ -31,3 +31,5 @@ __pycache__/
 /include/almanac_preview.local.h
 
 /include/almanac_live.local.h
+
+/include/almanac_v2.local.h
