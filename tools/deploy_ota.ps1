@@ -1,7 +1,8 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory=$true)][string]$DeviceIP,
-    [Parameter(Mandatory=$true)][ValidatePattern('^[0-9a-fA-F]{7,40}$')][string]$ExpectedRevision
+    [Parameter(Mandatory=$true)][ValidatePattern('^[0-9a-fA-F]{7,40}$')][string]$ExpectedRevision,
+    [ValidateSet('live','preview')][string]$ExpectedMode = 'live'
 )
 $ErrorActionPreference = 'Stop'
 function Invoke-Checked {
@@ -35,6 +36,11 @@ try {
     if (!$image.Contains('OTA listening requested at ') -or $image.Contains('OTA disabled; offline build')) {
         throw 'OTA not enabled in firmware; refusing wireless upload.'
     }
+    $isPreview = $image.Contains('[Telefinch] Static almanac preview')
+    if ($isPreview -ne ($ExpectedMode -eq 'preview')) {
+        throw "Firmware display mode differs from $ExpectedMode; refusing upload. Check local preview setting."
+    }
+    Write-Host "Verified display mode: $ExpectedMode"
     $after = Invoke-Checked git @('rev-parse','HEAD')
     $dirty = Invoke-Checked git @('status','--porcelain')
     if ($after -ne $revision -or $dirty) { throw 'Source changed during build; deployment stopped.' }

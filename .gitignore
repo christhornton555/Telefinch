@@ -26,3 +26,6 @@ build/
 .DS_Store
 Thumbs.db
 __pycache__/
+
+# Locally supplied static artwork proof
+/include/almanac_preview.local.h

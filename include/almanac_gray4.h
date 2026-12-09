@@ -1,0 +1,146 @@
+#pragma once
+// SPDX-License-Identifier: GPL-3.0-only
+// Adapted from Seeed-Projects/Seeed_GxEPD2 E1001 Gray4 example:
+// https://github.com/Seeed-Projects/Seeed_GxEPD2/blob/1100ea37c16b910fd79152f4250c13d802b9c20b/examples/GxEPD2_reTerminal_E1001_Gray4/GxEPD2_reTerminal_E1001_Gray4.ino
+// Retains upstream LUTs and register sequence; uses pre-encoded flash
+// bit planes, bounded BUSY waits and one-shot rendering.
+// See licenses/Seeed_GxEPD2-GPL-3.0.txt.
+#include <Arduino.h>
+#include <SPI.h>
+#include "almanac_preview.local.h"
+
+namespace almanac_gray4 {
+static constexpr int CS=10, DC=11, RESET=12, BUSY=13;
+static constexpr size_t planeBytes=800UL*480/8;
+static_assert(sizeof(almanacDtm1)==planeBytes, "Incorrect DTM1 size");
+static_assert(sizeof(almanacDtm2)==planeBytes, "Incorrect DTM2 size");
+static const uint8_t LUT_VCOM_GRAY[] = {
+  0x00,0x00,0x06,0x08,0x07,0x01,
+  0x00,0x06,0x0A,0x0B,0x0A,0x01,
+  0x00,0x03,0x03,0x00,0x00,0x03,
+  0x00,0x05,0x09,0x06,0x06,0x01,
+  0x00,0x02,0x02,0x0A,0x0A,0x01,
+  0x00,0x0A,0x11,0x06,0x07,0x01,
+  0x00,0x02,0x01,0x02,0x01,0x01,
+};
+
+static const uint8_t LUT_WW_GRAY[] = {
+  0x15,0x00,0x06,0x08,0x07,0x01,
+  0x54,0x06,0x0A,0x0B,0x0A,0x01,
+  0x90,0x03,0x03,0x00,0x00,0x03,
+  0x2A,0x05,0x09,0x06,0x06,0x01,
+  0xAA,0x02,0x02,0x0A,0x0A,0x01,
+  0x00,0x0A,0x11,0x06,0x07,0x01,
+  0x28,0x02,0x01,0x02,0x01,0x01,
+};
+
+static const uint8_t LUT_KW_GRAY[] = {
+  0x2A,0x00,0x06,0x08,0x07,0x01,
+  0x59,0x06,0x0A,0x0B,0x0A,0x01,
+  0x90,0x03,0x03,0x00,0x00,0x03,
+  0x5A,0x05,0x09,0x06,0x06,0x01,
+  0xA8,0x02,0x02,0x0A,0x0A,0x01,
+  0x45,0x0A,0x11,0x06,0x07,0x01,
+  0xA8,0x02,0x01,0x02,0x01,0x01,
+};
+
+static const uint8_t LUT_WK_GRAY[] = {
+  0x16,0x00,0x06,0x08,0x07,0x01,
+  0xA0,0x06,0x0A,0x0B,0x0A,0x01,
+  0x90,0x03,0x03,0x00,0x00,0x03,
+  0x99,0x05,0x09,0x06,0x06,0x01,
+  0xA0,0x02,0x02,0x0A,0x0A,0x01,
+  0x40,0x0A,0x11,0x06,0x07,0x01,
+  0x20,0x02,0x01,0x02,0x01,0x01,
+};
+
+static const uint8_t LUT_KK_GRAY[] = {
+  0x26,0x00,0x06,0x08,0x07,0x01,
+  0x6A,0x06,0x0A,0x0B,0x0A,0x01,
+  0x90,0x03,0x03,0x00,0x00,0x03,
+  0x65,0x05,0x09,0x06,0x06,0x01,
+  0x50,0x02,0x02,0x0A,0x0A,0x01,
+  0x10,0x0A,0x11,0x06,0x07,0x01,
+  0x10,0x02,0x01,0x02,0x01,0x01,
+};
+
+class Panel {
+    SPIClass& spi;
+    SPISettings settings{2000000, MSBFIRST, SPI_MODE0};
+    bool ready() {
+        delay(10);
+        const unsigned long start=millis();
+        while (!digitalRead(BUSY)) {
+            if (millis()-start>=30000UL) {
+                Serial0.println("[Telefinch] Gray4 BUSY timeout");
+                return false;
+            }
+            delay(10);
+        }
+        return true;
+    }
+    void command(uint8_t cmd) {
+        spi.beginTransaction(settings);
+        digitalWrite(DC,LOW);
+        digitalWrite(CS,LOW);
+        spi.transfer(cmd);
+        digitalWrite(CS,HIGH);
+        digitalWrite(DC,HIGH);
+        spi.endTransaction();
+    }
+    template<size_t N> void reg(uint8_t cmd,const uint8_t (&bytes)[N]) {
+        command(cmd);
+        spi.beginTransaction(settings);
+        digitalWrite(DC,HIGH);
+        digitalWrite(CS,LOW);
+        for(size_t i=0;i<N;++i) spi.transfer(bytes[i]);
+        digitalWrite(CS,HIGH);
+        spi.endTransaction();
+    }
+public:
+    explicit Panel(SPIClass& bus):spi(bus) {}
+    bool show() {
+        pinMode(CS,OUTPUT); digitalWrite(CS,HIGH);
+        pinMode(DC,OUTPUT); digitalWrite(DC,HIGH);
+        pinMode(RESET,OUTPUT); digitalWrite(RESET,HIGH);
+        pinMode(BUSY,INPUT);
+        spi.begin(7,-1,9,-1);
+        digitalWrite(RESET,LOW); delay(10);
+        digitalWrite(RESET,HIGH); delay(10);
+        if(!ready()) return false;
+        const uint8_t power[]={0x07,0x17,0x3f,0x3f,0x07};
+        const uint8_t pll[]={0x06}, vcom[]={0x12};
+        const uint8_t booster[]={0x27,0x27,0x28,0x17};
+        reg(0x01,power);
+        reg(0x30,pll);
+        reg(0x82,vcom);
+        reg(0x06,booster);
+        command(0x04); delay(100);
+        if(!ready()) return false;
+        const uint8_t panel[]={0x3f}, saving[]={0x88};
+        const uint8_t interval[]={0x10,0x07}, pllSetting[]={0x00};
+        const uint8_t resolution[]={0x03,0x20,0x01,0xe0};
+        reg(0x00,panel);
+        reg(0xe3,saving);
+        reg(0x50,interval);
+        reg(0x52,pllSetting);
+        reg(0x61,resolution);
+        reg(0x20,LUT_VCOM_GRAY); if(!ready()) return false;
+        reg(0x21,LUT_WW_GRAY); if(!ready()) return false;
+        reg(0x22,LUT_KW_GRAY); if(!ready()) return false;
+        reg(0x23,LUT_WK_GRAY);
+        reg(0x24,LUT_KK_GRAY);
+        // E1001 inverted grey values, low bit DTM1, high bit DTM2.
+        reg(0x10,almanacDtm1);
+        reg(0x13,almanacDtm2);
+        command(0x12); delay(100);
+        if(!ready()) return false;
+        command(0x02);
+        if(!ready()) return false;
+        const uint8_t sleepKey[]={0xa5};
+        reg(0x07,sleepKey);
+        Serial0.println("[Telefinch] Gray4 artwork drawn; panel asleep");
+        return true;
+    }
+};
+} // namespace almanac_gray4

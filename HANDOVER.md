@@ -1,7 +1,7 @@
 # Telefinch — handover
 
-**Updated:** 8 December 2026
-**Stage:** M0, first custom display and authenticated LAN OTA smoke tests and M1a indoor sensor acquisition passed; M1b/M2 functional weather MVP passed by user report; extended operation checks pending.
+**Updated:** 9 December 2026
+**Stage:** M0, first custom display and authenticated LAN OTA smoke tests and M1a indoor sensor acquisition passed; M1b/M2 functional weather MVP passed by user report; first sustained operation photograph verified; static almanac proof candidate prepared.
 **State:** Windows 11 desktop detects CH340 on COM4; PlatformIO Core and live serial logs verified. Browser recovery tool recognises COM4 and offers matching HMI firmware; restoration not exercised. First custom firmware built, uploaded and confirmed by serial output and a photograph of the physical display. Authenticated LAN OTA verified by wrong-password rejection, successful transfer, reboot, alternate partition boot and physical display change. M1a indoor sensor firmware deployed and real readings confirmed by user, broadly consistent with another sensor. Combined weather firmware subsequently built and deployed with guarded OTA wrapper; user reports success.
 
 ## Project and intent
@@ -32,10 +32,9 @@
 - Original laptop enumeration failure remains unexplained, but no longer blocks development.
 
 ## Next action
-1. Preserve the functional weather MVP baseline; no reflash needed for this documentation checkpoint.
-2. Observe normal operation: sample counter increments, BLE age stays fresh, readings remain plausible; compare outdoor pressure with local (not sea-level corrected) sensor reading. Record actual running slot if useful. Verify stale indication, Wi-Fi outage and reconnect separately.
-3. Discuss artistic display design with the human before implementing it. Avoid adding unrelated features until desired.
-4. Use the verified Windows process-only deployment command in OTA.md with the intended revision. Stop if Git synchronisation fails or local tracked changes remain.
+1. Follow ALMANAC_PREVIEW.md: pull, save ignored local image header, enable preview in secrets.h and deploy with -ExpectedMode preview. Check actual four greys, orientation, contrast and legibility.
+2. Restore live mode by setting TELEFINCH_ALMANAC_PREVIEW 0 and deploying current main with -ExpectedMode live. Keep credentials; USB recovery available.
+3. Review artistic feedback before building dynamic almanac. Outstanding stale-data, Wi-Fi failure/reconnect and guard rejection tests remain separate.
 
 ## MVP stages
 1. **M0:** environment and device serial port identified, factory recovery route noted.
@@ -128,3 +127,10 @@ The user had locally changed test A to test B to demonstrate OTA. The same chang
 - PBKDF2-HMAC-SHA256 authentication and uploader successful return confirmed; user reports successful physical result. No private network identifiers, credentials or raw logs retained. No firmware modifications in this checkpoint.
 - The guarded deployment happy path passed. Deliberate dirty-tree, mismatched-revision and failed-build rejection tests not yet performed. Offline-only operation, stale-data transition, reconnect and extended stability remain follow-up checks.
 - Mule Method observation: after the previous coordination failure, a small deterministic wrapper combined Git/source checks, build and OTA into one workflow. It verified the intended revision during this successful run and reduced manual sequencing. The PowerShell policy blocker was resolved with a scoped invocation. This supports evaluating the mitigation, not claiming every guard has been exercised. Keep observations in Telefinch pending separate Mule Method review.
+
+## Sustained weather MVP observation (8 December 2026)
+User photograph shows sample 337, app0, BLE age 6 s and plausible indoor/outdoor readings. At a 60 s sample period this implies approximately 5 h 36 min since boot, not a full endurance trace. Reverse slot transition observed. Photo contains private network information; not published.
+
+## Static almanac proof (9 December 2026)
+Human selected Natural Philosopher's Almanac: engraved household register with dynamic forecast/weather art, lunar phase, sunrise/sunset and instrument details planned. General advisory cartouche supersedes frost-only panel: significant weather hazards (frost/ice, intense sun, rain, fog etc.) take precedence over seasonal almanac advice. No car-cover imperative.
+Static proof uses 800 x 480 artwork, four levels 0/85/170/255, resized non-proportionally to fit screen; no added dithering selected for legibility. Local two-plane header (96,000 bytes payload) supplied outside Git, verified roundtrip. Driver adapts pinned Seeed Gray4 example; bounded BUSY waits, one refresh, panel sleep, no BLE/sensor sampling in preview. OTA starts before rendering and remains serviced after the attempt. Default live path retained. New deployment guard checks expected mode (default live). No new libraries or partition changes. Firmware and revised guard not yet tested. All mock-up content is static, not live data. See ALMANAC_PREVIEW.md.

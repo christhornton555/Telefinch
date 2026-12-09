@@ -16,6 +16,16 @@
 #if __has_include("secrets.h")
 #include "secrets.h"
 #endif
+#ifndef TELEFINCH_ALMANAC_PREVIEW
+#define TELEFINCH_ALMANAC_PREVIEW 0
+#endif
+#if TELEFINCH_ALMANAC_PREVIEW
+#if !__has_include("almanac_preview.local.h")
+#error "Preview enabled but include/almanac_preview.local.h is missing"
+#endif
+#include "almanac_gray4.h"
+#endif
+
 #ifndef TELEFINCH_OTA_ENABLED
 #define TELEFINCH_OTA_ENABLED 0
 #endif
@@ -332,6 +342,18 @@ void setup() {
     Serial0.begin(115200, SERIAL_8N1, 44, 43);
     delay(500);
     Serial0.println("[Telefinch] Initialising E1001");
+#if TELEFINCH_ALMANAC_PREVIEW
+#if TELEFINCH_OTA_ENABLED
+    startNetwork();
+    serviceOTA();
+#else
+    Serial0.println("[Telefinch] OTA disabled; offline build");
+#endif
+    Serial0.println("[Telefinch] Static almanac preview");
+    almanac_gray4::Panel panel(epdSPI);
+    panel.show();
+    return;
+#endif
     pinMode(12, OUTPUT);
     pinMode(11, OUTPUT);
     pinMode(10, OUTPUT);
@@ -355,11 +377,13 @@ void loop() {
 #if TELEFINCH_OTA_ENABLED
     serviceOTA();
 #endif
+#if !TELEFINCH_ALMANAC_PREVIEW
     serviceRuuvi();
     if (millis() - lastSample >= REFRESH_MS) {
         lastSample = millis();
         sampleAndDraw();
     }
+#endif
     static unsigned long lastAlive = millis();
     if (millis() - lastAlive >= 5000UL) {
         lastAlive = millis();
