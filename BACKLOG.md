@@ -1,41 +1,37 @@
 # Telefinch backlog
 
-**Functional MVP — delivered; follow-up verification pending**
-- [x] Identify Windows 10 development tooling and install PlatformIO extension.
-- [x] Resolve USB blocker on independent host; verify PlatformIO Core, live serial and availability of factory recovery tool (actual restoration untested).
-- [x] Verify PlatformIO firmware build.
-- [x] Verify custom E1001 display smoke test builds, flashes and renders on physical device.
-- [x] Rebuild pinned dependency configuration and confirm compiler warning cleanup.
-- [x] Decode BLE Ruuvi RAWv2 weather broadcasts (combined display success reported by user).
-- [x] Read SHT4x onboard temperature/humidity: live readings displayed and plausibility checked against another sensor.
-- [ ] Explicitly verify repeated 60-second refresh and running slot if not already observed.
-- [x] Render indoor/outdoor conditions and local pressure (combined display success reported; sustained refresh remains to be observed).
+Current status and evidence are authoritative in HANDOVER.md. This is a lightweight list, not a commitment to deliver every idea.
 
-**Completed development infrastructure**
-- [x] Basic authenticated, opt-in LAN OTA development updates: offline build, password length enforcement, USB bootstrap, wrong-password rejection, successful OTA and alternate slot boot verified. Retain existing 8 MB profile.
-- [ ] Verify offline operation during Wi-Fi failure and reconnection; observe reverse slot transition during next OTA. Automatic rollback not claimed.
+## Delivered
+- [x] Development toolchain, independent-host USB detection, serial and factory recovery route (actual restore untested).
+- [x] First custom display, pinned rebuild and partition audit.
+- [x] Opt-in authenticated LAN OTA; wrong password rejection, alternate/reverse slot transitions and repeated successful updates.
+- [x] Guarded PowerShell sync/build/deploy workflow; happy path and real dirty-tree rejection verified.
+- [x] SHT4x indoor and Ruuvi RAWv2 outdoor temperature/RH/local pressure; sustained original 60-second weather MVP.
+- [x] Static four-tone engraved almanac, live mode 2, ten-minute refresh and revised mode 3.
+- [x] Roman month/Arabic day, live serif readings, antialiased pressure needle, approximate local sunrise/sunset AM/PM.
+- [x] Six-state battery candle (working display observed; critical behaviour and charge accuracy still pending).
+- [x] Twelve-state locally calculated moon phase and eight captions; physical new-to-waxing transition observed.
+- [x] Explore Quietly Organic alternatives; human chose engraved almanac instead.
+- [x] V1 four-image forecast carousel and simplified V2 hardware evaluation; V3 prepared.
 
-**Small workflow improvement**
-- [x] Fail-fast sync/build/deploy wrapper happy path verified on Windows using process-only execution policy override.
-- [ ] Exercise deliberate guard rejection cases (dirty tree, wrong revision, failed build) without uploading.
+## Active — forecast panel only
+- [ ] Validate V3 fine late-spring broken-cloud baseline on hardware; preserve V2 composition, improve engraving texture, banner/cartouche/rule consistency. No additional artwork until human approves baseline.
+- [ ] Build matching sun, overcast and rain/storm variants, then other seasons (late spring = 15 Apr–31 May). Keep same viewpoint and invariant frame; test native four-tone output.
+- [ ] Implement real forecast retrieval/caching/expiry and concise deterministic prose, with appropriate artwork selection, data attribution and truthful unavailable state. See FORECAST_PREVIEW.md.
+- [ ] Verify forecast end to end without regressions in any completed panel.
 
-**After MVP — only when useful**
-- [ ] Weather forecasts from a suitable public API.
-- [ ] Date/time synchronisation, day summary.
-- [ ] Calendar summaries with privacy-preserving authentication.
-- [ ] News headlines via RSS.
-- [x] Static engraved four-tone almanac proof and initial live almanac with ten-minute redraw, reported working on hardware.
-- [ ] Explore alternative Quietly Organic art concepts without modifying working almanac.
-- [ ] Verify needle antialiasing and extended first BLE acquisition window.
-- [x] Revised live almanac reported working and looking good; individual field/critical battery checks remain under observation. Weekday deferred.
-- [ ] Verify lunar-only increment on hardware (12 states, local calculation, eight captions; host checks passed).
-- [ ] Current weather/forecast illustrations and hazard/seasonal advisory cartouche (deferred).
-- [ ] Future wooden frame and wall mounting (human-led).
-- [ ] Optional multi-page button navigation.
-- [ ] Temperature, humidity and pressure history, trends and local SD storage.
-- [ ] Battery life optimisation, four-tone partial update feasibility, RTC and deep sleep. Validate voltage-derived battery estimate and critical candle without deliberately deep discharging.
-- [ ] Sensor discovery, support for multiple RuuviTags.
-- [ ] More robust stale data/error handling and reconnect behaviour.
-- [ ] Configuration UI.
+## Next — final remaining almanac panel
+- [ ] Garden/seasonal advice and hazard cartouche: seasonal planting/natural history in ordinary conditions, forecast-derived frost/ice, UV, fog, heavy rain, wind/thunder advisories when relevant; no imperative modern alert language. Complete separately, after forecast.
 
-The backlog is not a commitment to build all of this. Prioritise by observed usefulness.
+## Deferred verification and optional enhancements
+- [ ] Verify offline Wi-Fi failure/reconnection, stale data transition, extended stability and first BLE acquisition; no automatic rollback claim.
+- [ ] Deliberately exercise wrong-revision and failed-build guard rejection without upload.
+- [ ] Independent solar-time accuracy checks, battery voltage estimate and critical candle behaviour without deliberate deep discharge.
+- [ ] Local asset retention/reproducibility improvements by agreement; preserve exact artwork versions and hashes.
+- [ ] Four-tone partial refresh feasibility, RTC/offline cold-start time, power optimisation/deep sleep.
+- [ ] Weekday, history/trends/SD storage, more sensors, configuration UI.
+- [ ] Human-led wooden frame and wall mounting.
+- [ ] Optional page navigation, calendar summaries with privacy-preserving authentication, RSS/news.
+
+Do not reopen completed panels for unrelated feature development. Prioritise the active panel and actual hardware evidence.

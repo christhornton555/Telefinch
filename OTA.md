@@ -32,7 +32,7 @@ Recommended routine workflow on Windows: pull successfully first to obtain the s
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\deploy_ota.ps1 -DeviceIP DEVICE_IP -ExpectedRevision COMMIT_SHA
 ```
 
-No permanent execution policy change needed. Wrapper refuses dirty trees, unexpected revisions, failed builds and offline-only binaries; never automatically discards edits. Physical verification remains necessary. The successful deployment path was exercised on 8 December 2026; deliberate guard-failure cases remain untested.
+No permanent execution policy change needed. Wrapper refuses dirty trees, unexpected revisions, failed builds and offline-only binaries; never automatically discards edits. Physical verification remains necessary. The successful deployment path was exercised on 8 December 2026 and repeatedly thereafter. Actual dirty-tree rejection was observed on 10 December after a failed local commit; wrong-revision and failed-build rejection have not been deliberately tested.
 
 Manual alternative:
 
@@ -48,3 +48,13 @@ Replace DEVICE_IP with the actual IPv4 address. Password is prompted privately (
 ## Security and limits
 
 Opt-in is a local build setting: when enabled, listener is available whenever Wi-Fi is connected, not just during a physical maintenance window. Password challenge-response authentication does not encrypt firmware transport or provide signed firmware verification; the firmware contains local credentials. Use a trusted isolated/private network, strong unique password, no Internet exposure. For deployment without updates set opt-in to 0 and reflash. A successful OTA write is not a guarantee of automatic rollback if the new application fails to boot. A bad upload may require USB recovery. No claim of hardened production OTA.
+
+## Current almanac workflow (10 December 2026)
+For mode 3 set TELEFINCH_ALMANAC_PREVIEW to 3 in existing ignored secrets.h, retain base, moon and forecast local headers, and use the expected revision from confirmed current main:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\deploy_ota.ps1 -DeviceIP DEVICE_IP -ExpectedRevision COMMIT_SHA -ExpectedMode almanac2
+if ($LASTEXITCODE -ne 0) { throw "Deployment failed" }
+```
+
+The guard checks revision and mode, not ignored artwork or secrets hashes. Before an artwork-only update, back up the old header and verify the supplied SHA256; see HANDOVER.md and FORECAST_PREVIEW.md. A successful transfer is not evidence of appearance; human verifies physical result. Mode mappings: 0/live, 1/preview, 2/almanac, 3/almanac2. Never deploy after a failed prerequisite or silently discard local changes.

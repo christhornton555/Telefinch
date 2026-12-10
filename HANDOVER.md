@@ -1,8 +1,33 @@
 # Telefinch — handover
 
-**Updated:** 9 December 2026
-**Stage:** M0, first custom display and authenticated LAN OTA smoke tests and M1a indoor sensor acquisition passed; M1b/M2 functional weather MVP passed by user report; first sustained operation photograph verified; static four-tone almanac proof visually confirmed; live almanac working by user report; revised almanac reported working; lunar-only increment prepared, hardware verification pending.
-**State:** Windows 11 desktop detects CH340 on COM4; PlatformIO Core and live serial logs verified. Browser recovery tool recognises COM4 and offers matching HMI firmware; restoration not exercised. First custom firmware built, uploaded and confirmed by serial output and a photograph of the physical display. Authenticated LAN OTA verified by wrong-password rejection, successful transfer, reboot, alternate partition boot and physical display change. M1a indoor sensor firmware deployed and real readings confirmed by user, broadly consistent with another sensor. Combined weather firmware subsequently built and deployed with guarded OTA wrapper; user reports success.
+**Updated:** 10 December 2026
+**Stage:** Weather MVP delivered; engraved four-tone almanac running on hardware. Date, indoor/outdoor sensors, barometer, solar times, battery candle and lunar phase implemented and visually observed. Forecast artwork is work in progress; garden/advisory panel is the one remaining panel after forecast. 
+**State:** Last verified source revision before this documentation-only checkpoint: `128d4b74197f3b55c5e2473604c776157d5c6307` (forecast preview carousel). V1 four-state rotation and V2 stationary artwork physically tested; V3 stationary artwork supplied for hardware evaluation, not confirmed installed. Git source revision alone does not identify the ignored artwork or private configuration actually built. See local asset inventory below. No firmware changes in this handover update.
+
+## Cold-start summary — read this first
+Read AGENTS.md, the current next action below, and FORECAST_PREVIEW.md. Earlier dated entries are historical checkpoints, not current instructions; later evidence supersedes earlier "pending" statements. Human owns aesthetic acceptance and hardware validation; AI supplies narrowly scoped code/assets and evidence. Do not repeat completed setup or generate new seasonal artwork before the baseline is approved.
+
+## Completed work and remaining panels
+
+| Area | Delivered and evidence | Outstanding limits |
+|---|---|---|
+| Development environment | Windows 11 desktop, PlatformIO Core 6.2.0, CH340 COM4 identified; live serial logs; pinned build verified | Original laptop USB enumeration failure unexplained |
+| Display / recovery | First custom USB firmware and photo verified; factory recovery utility recognised device; four-tone 800×480 rendering subsequently verified | Factory restoration not exercised |
+| OTA | Opt-in authenticated LAN OTA, rejected wrong passwords, successful transfer and alternate slot boot; reverse transition observed; repeated deployment successful | No automatic rollback, encrypted/signed firmware or production hardening claimed |
+| Deployment workflow | Fail-fast PowerShell wrapper plus Python password-prompt uploader; successful happy path; actual dirty-tree rejection demonstrated | Wrong-revision/failed-build guards not deliberately exercised |
+| Indoor readings | SHT4x temperature and RH, CRC checks; physical readings broadly match separate sensor | Not calibrated |
+| Outdoor readings | RuuviTag RAWv2 temperature/RH/local station pressure, private MAC filtering, freshness check; sample 337 and BLE age 6 s photographed in original MVP | Startup delay observed once; 20 s initial acquisition window added, full resilience tests pending |
+| Almanac design | Original static proof, live mode 2 and revised mode 3 physically observed; engraved antique register selected after abstract Pennine/Japanese exploration rejected | Preserve approved design; future frame human-led |
+| Date | Roman month left, Arabic day right; photograph shows XII / 10 on 10 Dec | Weekday not required for current completion; RTC/offline cold-start time not yet implemented |
+| Within doors / Without doors | Live readings rendered with serif type and missing-data dashes | No unrelated redesign |
+| Barometer | Live local hPa, tapered four-tone antialiased needle; changing readings and pointer photographed | Not sea-level pressure or a standalone forecast |
+| Sunrise / sunset | Local calculation using configured coordinates and NTP time, AM/PM text; photos show live times | Approximate standard horizon, not independently accuracy-checked |
+| Candle | Six illustrations of finger-ring chamberstick, voltage-based charge estimate, no label; photographs show different candle heights | Exact percentage, critical cutoff/final refresh, long-term battery behaviour not independently verified |
+| Moon | Twelve illustrated phases, eight conventional captions; local astronomical calculation; host validation and actual new moon to thin waxing crescent transition photographed | All twelve hardware states not yet observed; approximate phase bins |
+| Forecast | Four V1 artworks deployed and photographed; V2 simplified fine-weather artwork deployed and photographed; V3 more engraved baseline prepared | **Current work in progress**; no live data, baseline not final |
+| Garden / hazard | Existing panel and explicit placeholder preserved | **Only remaining panel after forecast**; implement seasonal advice and forecast-derived hazards separately |
+
+
 
 ## Project and intent
 - A pleasant, passive e-paper information display named **Telefinch**.
@@ -11,7 +36,7 @@
 - Sensor identity/target: store local identifier privately if needed; do not embed its real MAC in public repository.
 - Internal sensor: E1001 SHT4x temperature/humidity over I²C, documented by Seeed; live readings verified on display.
 - Development: rebuilt Windows 11 desktop; previous Windows 10 laptop diagnostics retained below.
-- Goal: visible live outdoor temperature/humidity/pressure and indoor temperature/humidity; periodic ~60-second display update; USB-powered and offline.
+- Original MVP goal: visible live outdoor temperature/humidity/pressure and indoor temperature/humidity, ~60-second update, USB-powered and offline. Delivered; current mode 3 uses a ten-minute redraw, opt-in Wi-Fi for OTA/NTP and locally computed astronomy. No internet forecast yet.
 
 ## M0 evidence (24–25 November 2026)
 - Windows 10 laptop, VS Code 1.136.0, Python 3.14.7, Git 2.45.0.windows.1.
@@ -31,10 +56,15 @@
 - Recovery utility: https://sensecraft.seeed.cc/hmi (Chrome/Edge). User verified COM4 and live logs; offered firmware versions Seeedash 2.0.1, HMI 1.2.2 and TRMNL 1.6.7. HMI 1.2.2 matches installed firmware. Actual restore not tested; full flash may wipe settings.
 - Original laptop enumeration failure remains unexplained, but no longer blocks development.
 
-## Next action
-1. Pull main cleanly, save separate ignored include/almanac_moon.local.h, retain all existing artwork and secrets. Mode 3 and -ExpectedMode almanac2 unchanged.
-2. Build/deploy with guarded OTA and verify moon phase and label, plus no regression in existing panels. On 9 December 2026 expect New Moon (USNO new moon 00:52 UTC). Continue observing previous battery/date/solar/needle changes; their individual acceptance checks have not been separately reported.
-3. Forecast, current weather and seasonal advisory content still deferred. No new network service or partial refresh implementation.
+## Next action — current priority
+
+1. Verify the V3 fine-weather baseline on the physical E1001. V3 is prepared and supplied to the human; deployment/photo confirmation has not yet been reported. Keep the existing placeholder "Forecast not yet available." and all other panels unchanged.
+2. Judge legibility of the finch, two eggs, flowers, gateposts, path, river, hills and clouds at actual scale; preserve V2's simplified composition, but achieve a convincing engraved finish. Check centred banner size against the other ribbons, original cartouche alignment (no residual/duplicate lines) and the decorative rule. Do not add objects or revert to dense V1 detail.
+3. Only when the human approves this late-spring (15 April–31 May) broken-cloud/fine-day baseline on hardware, develop the matching sunny, overcast and rainy/stormy variants; then extend across seasons. V1 variants are useful references, not the final library.
+4. Implement live forecast data and concise in-theme text after the visual baseline is settled. No forecast API currently connected. See FORECAST_PREVIEW.md for agreed direction and local asset workflow.
+5. After the forecast, the only remaining functional panel in the current almanac design is the garden/seasonal advice and hazard cartouche. Complete it separately. Other optional future enhancements are backlog, not prerequisites for completing the almanac.
+
+**Standing scope rule:** change one panel at a time. Once a panel works and its appearance is approved, preserve it, its frame and its behaviour. Do not regenerate the full almanac or refactor unrelated working code to make a small visual change. Shared changes require a specific reason and human agreement. Verify the actual display, not merely a successful build or a large source mock-up.
 
 ## MVP stages
 1. **M0:** environment and device serial port identified, factory recovery route noted.
@@ -157,3 +187,48 @@ User photo confirms static grayscale artwork correctly oriented, visibly detaile
 - Separate ignored almanac_moon.local.h SHA256 82e107ea3c72e5ed3ba33ffb14cd56940579745136260c2773c19fa00fc9fd7e. 32,175 bytes packed tiles including invalid-clock state. Existing v2 header decoded and compared pixel-for-pixel to its template; outside the disc and caption rectangles the template is unchanged in all variants. No change to any previous artwork file, rendering routine, battery, sensors, refresh, solar/date, OTA, partitions or configuration.
 - Approximate lunar elongation calculated from UTC using truncated Meeus lunar longitude terms and solar equation of centre. Nearest 30-degree bucket with wraparound. Host C++11 build and test of new header with stub pixel renderer passed all 60 USNO primary-phase reference timestamps Jan 2026–Mar 2027; max residual about 0.076 degrees at these sample instants. Hourly sweep 31 days exercised all 12 stages in order. Invalid clock selects blank disc with existing unavailable caption. Not a high-precision ephemeris or proof of exact boundary times. Source: https://aa.usno.navy.mil/calculated/moon/phases?date=2026-01-01&format=p&nump=60&submit=Get+Data and USNO December 2026 table.
 - No lunar API calls; uses existing clock sync. Full ESP32 build and physical deployment pending. User explicitly requested no changes beyond moon; forecast and garden still placeholders.
+
+
+## Hardware evidence and forecast design checkpoint — 10 December 2026
+
+- User photos show revised almanac with live date (XII / 10), indoor/outdoor readings, local pressure and smooth pointer, sunrise/sunset AM/PM, unlabeled candle and thin waxing crescent. New Moon was photographed earlier on the same date; the natural progression to Waxing Crescent is observed. Do not imply every lunar/candle state or astronomical boundary is tested.
+- Candle intent: tall candle at 80–100%, then 60–79%, 40–59%, 20–39%, 2–19%, extinguished stub/smoke at 0–1%. E-paper retains last image without power if successfully drawn. Separate 15 s battery checks and early critical redraw; no partial four-tone refresh or deep sleep yet. No deliberate deep discharge.
+- Forecast artwork direction: English pastoral landscape, left-side illustration with ample right-side prose space, same viewpoint across weather/season variants. Foreground blossoming tree with nest/two eggs in appropriate season, finch, stone wall and two stone gateposts with open path (no wooden gate), grasses/flowers, winding path, river and distant hills. Fine late spring with broken clouds is the canonical baseline (15 April–31 May). V1 rain: finch shelters eggs, flowers partly close, dark sky/rain; overcast: finch feeding by right gatepost, two visible eggs, intermediate flower closure; sun: clear sky, distant flying finch. Do not treat bird/flower behaviour as scientifically predictive; artistic storytelling.
+- V1 carousel: user successfully applied the AI-supplied patch locally after connector failures, configured Git author identity, committed and pushed `128d4b74197f3b55c5e2473604c776157d5c6307`; four physical photos verify all four images and unchanged surrounding panels. Art too busy at native scale; banner too small and off-centre. V2 simplified, larger recognisable elements, fewer objects, more whitespace; all four slots repeat one image. Photo confirms improved legibility, but flat greys break the engraved illusion, banner still small, cartouche mismatch/duplicate line, decorative rule mismatch. V3 uses V2 composition with hatching/stippling, revised centred banner, original cartouche and garden-derived rule; supplied as an ignored local replacement header, encoding checked. Human has not yet reported V3 hardware result. No new objects, no live forecast, no firmware edits for V2/V3.
+- Design direction: make permanent frame, ribbon, decorative rule and text area independent of changing artwork; use actual pixel bounds and four shades, not repeated AI generation of frame. Keep baseline stable, validate it on device before multiplying variants. Retain "Forecast not yet available." until actual forecast data exists.
+- Forecast future: Open-Meteo preferred provisionally (no key for personal use; confirm terms/attribution and current API before implementation). Proposed rolling 12 h outlook with emphasis on first 4 h; hourly HTTPS fetch with certificate validation, cached results and expiry (proposed six hours), deterministic concise italic prose grounded in conditions, uncertainty-aware language, no LLM or fabricated data. Existing local sensors and astronomy continue independently if network/API fails. Weather/season mapping and data implementation remain design work.
+- Last panel: seasonal garden/natural-history advice when no hazard; use same cartouche for relevant forecast-derived frost/ice, high UV, heavy rain, fog, high wind or thunder risk. No imperative "cover car", no battery label, keep historical fiction. Do not present derived advisories as official severe-weather warnings. No need to implement calendar/news or other optional backlog items to finish current almanac.
+
+## Repeatable display update workflow
+
+See OTA.md and FORECAST_PREVIEW.md for detailed commands and asset-specific instructions. Development on Windows PowerShell from local repo root; no private paths, network identifiers or coordinates in public Git.
+
+1. Read current main, confirm intended commit and clean tracked tree. For source change, commit focused changes (AI via connector normally, or human via reviewed patch if connector unavailable). Pull fast-forward only and stop on failure.
+2. For artwork-only experiment, back up the exact ignored header, copy new local header, verify its SHA256, preserve secrets and every other local asset. No Git commit needed for ignored art only. Keep the source commit and artwork hash together in the handover; Git cleanliness does not prove which artwork was built.
+3. Use `tools/deploy_ota.ps1` (process-scoped execution-policy override), expected revision and expected mode. It checks clean main, pull result, origin/main equality and expected SHA, removes old binary, builds using pinned PlatformIO, checks OTA and display mode markers, rechecks tracked state and calls `tools/upload_ota.py`. The Python wrapper prompts for password and invokes matching Arduino espota.py in-process. Check physical outcome; no claims of deployment from a connector commit.
+4. Human photographs/reports actual screen and any regressions. Update handover at meaningful checkpoints, not every micro-iteration.
+
+Example, after downloading the V3 header into Downloads (replace DEVICE_IP and COMMIT_SHA with actual local IPv4 and intended source commit; never publish private values):
+
+```powershell
+git pull --ff-only
+if ($LASTEXITCODE -ne 0) { throw "Pull failed" }
+if (git status --porcelain) { throw "Local changes present" }
+$expected = '88c512d9125585df19a7e2bae47005b32ab699e943cb3dcd94ea661cddfe737a'
+$src = Join-Path $HOME 'Downloads\almanac_forecast_v3.local.h'
+if ((Get-FileHash $src -Algorithm SHA256).Hash -ne $expected) { throw "Unexpected artwork" }
+$backup = Join-Path $HOME ("Downloads\almanac_forecast_" + (Get-Date -Format 'yyyyMMdd_HHmmss') + ".backup.h")
+Copy-Item include\almanac_forecast.local.h $backup -ErrorAction Stop
+Copy-Item $src include\almanac_forecast.local.h -Force -ErrorAction Stop
+git check-ignore include/almanac_forecast.local.h
+git status --short
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\deploy_ota.ps1 -DeviceIP DEVICE_IP -ExpectedRevision COMMIT_SHA -ExpectedMode almanac2
+if ($LASTEXITCODE -ne 0) { throw "Deployment failed" }
+```
+
+Use a revision from the current confirmed remote main (including documentation-only changes), not blindly the historical 128d4b7. Actual device IP is private; find from serial output or router. If a Git commit fails due to missing identity after Windows rebuild, configure `git config --global user.name "YOUR NAME"` and `git config --global user.email "YOUR GITHUB NOREPLY EMAIL"` (or repo-only without --global); use GitHub's email settings for the exact address. Do not proceed after failure. See FORECAST_PREVIEW.md for patch fallback, asset inventory and restore procedure.
+
+## Mule Method observations — 10 December 2026
+- Connector transient failure returned generic internal errors, not a demonstrated permissions failure. Human retained GitHub access; connector subsequently recovered and read the pushed commit. Exact cause unknown. A small guarded patch allowed progress without waiting for the connector. The local commit initially failed because rebuilt PC lacked Git author identity; deploy wrapper independently blocked dirty tracked tree, protecting existing firmware. Human corrected identity, pushed and deployed. This demonstrates a real guard rejection, not comprehensive guard testing.
+- Artistic collaboration: AI offered almanac as an unexpected concept; human selected, refined and evaluated it in physical context. Abstract landscape experiments rejected. Generative image editing drifted when asked for multiple seasonal variants, altering viewpoint/frame; tighter human-specified constraints helped. Hardware evaluation revealed excessive fine detail despite appealing large previews; simplified V2 improved readability but lost engraving texture. V3 is a controlled revision, not an accepted final product. Test baseline at actual resolution before multiplying variants. Distinguish artistically pleasing mock-up from usable physical artifact.
+- Context growth itself is a reason for durable handover. Maintain current summary, historical evidence and single active next action; preserve the one-panel boundary. Local ignored assets are a reproducibility gap: backup exact bytes and hash, not just source SHA; no public upload of private configuration or artwork without agreement. Record these observations here for later separate Mule Method review, not as validated universal rules.

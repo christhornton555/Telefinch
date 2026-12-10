@@ -41,3 +41,6 @@ Use `include/almanac_v2.local.h` supplied in chat (ignored; SHA256 d0d7797cf42b8
 ### Lunar-only increment (mode 3)
 
 The revised almanac was reported working. Keep existing almanac_v2.local.h and all settings. Save the additional ignored include/almanac_moon.local.h (SHA256 82e107ea3c72e5ed3ba33ffb14cd56940579745136260c2773c19fa00fc9fd7e), then deploy current main as almanac2. Only the disc and phase caption are overlaid. Local approximate elongation selects one of 12 tiles, no additional network calls. Invalid clock shows the unavailable caption. Existing ten-minute refresh unchanged. Host phase and header checks passed; device build and visual confirmation pending.
+
+## Current status (10 December 2026)
+Mode 3 and lunar panel observed working on hardware, including new-to-waxing transition; no longer awaiting first physical verification. Historical candidate notes above are retained as evidence, not current status. Forecast preview now requires `include/almanac_forecast.local.h` in mode 3. See HANDOVER.md and FORECAST_PREVIEW.md for current asset hashes, V3 experiment, and deployment. Modes 0–2 remain available. Garden/advisory is the final remaining panel after forecast. Preserve working panels.

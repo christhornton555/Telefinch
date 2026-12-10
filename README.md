@@ -4,7 +4,7 @@
 
 Telefinch is an open-source, offline-first e-paper dashboard for the **Seeed Studio reTerminal E1001** (ESP32-S3; 800 × 480 monochrome display). It quietly brings information from the outside world into the home.
 
-**Status (8 December 2026):** Functional weather MVP built, wirelessly deployed and reported working on hardware. [Tested MVP source](https://github.com/christhornton555/Telefinch/tree/7090263920bcb99dff2f3c4cb844af962ed4c86c). Extended stability and offline failure-mode checks remain pending.
+**Status (10 December 2026):** Functional weather MVP delivered and a live engraved four-tone almanac running on hardware. Date, environmental readings, pressure, solar times, battery candle and moon are implemented. Forecast artwork is in progress; garden/advisory is the final remaining panel. [Tested weather MVP source](https://github.com/christhornton555/Telefinch/tree/7090263920bcb99dff2f3c4cb844af962ed4c86c). See HANDOVER.md for current evidence and limits.
 
 ## MVP
 
@@ -22,7 +22,7 @@ Success means **real sensor data appearing on the physical display**, not simply
 
 ## Start here
 
-Read [HANDOVER.md](HANDOVER.md) for the restart checklist and USB diagnostic history. Development now uses Windows 11 with PlatformIO Core 6.2.0. Pinned configuration builds; authenticated LAN OTA verified on hardware. See [OTA setup](OTA.md) for development uploads. Indoor SHT4x readings verified on hardware. Combined RuuviTag/indoor weather display reported working. Guarded deployment happy path verified; see OTA.md. Next: human-led artistic display design and proportionate stability checks.
+Read [HANDOVER.md](HANDOVER.md) first for current state, completed work, restart instructions and evidence. Windows 11 / PlatformIO Core 6.2.0; authenticated LAN OTA and guarded deployment verified. See [OTA setup](OTA.md), [almanac modes](ALMANAC_PREVIEW.md) and [forecast preview](FORECAST_PREVIEW.md). Active work: approve the fine late-spring broken-cloud baseline at native resolution before producing additional weather/season artwork. Modify one panel at a time; preserve all working panels. Local artwork headers and private configuration remain ignored and must be retained separately.
 
 ## Useful references
 
