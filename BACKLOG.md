@@ -16,13 +16,14 @@ Current status and evidence are authoritative in HANDOVER.md. This is a lightwei
 - [x] V1 four-image forecast carousel and simplified V2 hardware evaluation; V3 prepared.
 
 ## Active — forecast panel only
-- [ ] Validate V3 fine late-spring broken-cloud baseline on hardware; preserve V2 composition, improve engraving texture, banner/cartouche/rule consistency. No additional artwork until human approves baseline.
+- [ ] Pass A: repair forecast scaffold (banner/title scale, blank shoulder rectangles, cropped top/bottom cartouche remnants); verify native protected pixels and hardware, approve and lock master/masks. See FORECAST_PREVIEW.md execution brief.
+- [ ] Pass B: refine fine late-spring broken-cloud illustration only within its mask; improve engraved texture, legibility, tonal balance and panel unity. Approve native/hardware baseline before additional variants.
 - [ ] Build matching sun, overcast and rain/storm variants, then other seasons (late spring = 15 Apr–31 May). Keep same viewpoint and invariant frame; test native four-tone output.
 - [ ] Implement real forecast retrieval/caching/expiry and concise deterministic prose, with appropriate artwork selection, data attribution and truthful unavailable state. See FORECAST_PREVIEW.md.
 - [ ] Verify forecast end to end without regressions in any completed panel.
 
 ## Next — final remaining almanac panel
-- [ ] Garden/seasonal advice and hazard cartouche: seasonal planting/natural history in ordinary conditions, forecast-derived frost/ice, UV, fog, heavy rain, wind/thunder advisories when relevant; no imperative modern alert language. Complete separately, after forecast.
+- [ ] Garden/seasonal advice and hazard cartouche: seasonal planting/natural history in ordinary conditions, forecast-derived frost/ice, UV, fog, heavy rain, wind/thunder advisories when relevant; no imperative modern alert language. Complete separately, after forecast; approve and lock invariant scaffold before varying artwork and prose.
 
 ## Deferred verification and optional enhancements
 - [ ] Verify offline Wi-Fi failure/reconnection, stale data transition, extended stability and first BLE acquisition; no automatic rollback claim.

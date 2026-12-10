@@ -1,6 +1,6 @@
 # Forecast panel — artwork work in progress
 
-Updated 10 December 2026. **No live forecast yet.** Current work: approve the late-spring fine day with broken clouds (15 April–31 May) baseline on hardware. Only then develop weather and seasonal variants. Keep other panels and existing ten-minute schedule unchanged.
+Updated 10 December 2026. **No live forecast yet.** Current work: repair and lock the forecast scaffold, then refine and approve the late-spring fine day with broken clouds (15 April–31 May) baseline on hardware. Only then develop weather and seasonal variants. Keep other panels and existing ten-minute schedule unchanged.
 
 ## Design and evidence
 
@@ -9,6 +9,42 @@ Updated 10 December 2026. **No live forecast yet.** Current work: approve the la
 - V3: stationary baseline uses same simplified composition with more hatching/stippling, revised centred ribbon, original cartouche and matching decorative rule copied from garden panel; prepared/encoding checked, physical result not yet reported. Do not infer installation from download or "OK, good".
 - Fixed composition: blossoming tree, two eggs/nest, finch on wall, two stone gateposts and open path, grass, flowers, river and hills. No additional objects. Right-side whitespace for prose; consistent banner, frame and rule. Aim for engraving-like lines at actual 800×480, not a dense reduction of a large image.
 - All previews retain "Forecast not yet available." and ignore date/weather. V1 late-spring weather variants: overcast finch feeding near right gatepost, two eggs visible; rain finch shelters eggs, flowers close, dark rainclouds; sunshine distant flying finch. Reuse concept, not unapproved V1 art, once V3 or successor approved.
+
+## Telefinch 002 — agreed execution brief (10 December 2026)
+
+The human supplied the latest full-dashboard preview and confirmed it accurately represents the uploaded physical display. The exact installed ignored-header hash has not independently been checked. This supersedes the earlier uncertainty about whether the latest visual layout was deployed; it does not constitute aesthetic acceptance. Three specific structural defects were identified by the human on a marked-up forecast crop. No artwork or firmware changed in this documentation checkpoint.
+
+### Separate the invariant scaffold from variable content
+
+| Invariant after approval | Variable within agreed masks |
+|---|---|
+| Outer panel/cartouche frame, corner treatment, perimeter hatching and rules | Landscape illustration and seasonal/weather storytelling |
+| FORECAST OUTLOOK ribbon shape, position, lettering size/weight and consistent surrounding texture | Forecast prose, using a fixed text region and typography |
+| Illustration/text area geometry, spacing, layering and bottom decorative rule | The weather/season selected and the actual forecast values/text |
+
+Use the approved neighbouring IN THE GARDEN ribbon and other almanac headings as visual and native-pixel references. Match apparent lettering height, weight, ribbon height and ornament proportions, allowing width appropriate to the longer title rather than stretching the text. Use the existing full 800×480 preview and exact local native assets as the starting point. Preserve the rest of the dashboard pixel-for-pixel. Establish a native scaffold master, explicit non-overlapping writable masks for illustration and prose (with deliberate edge/overlap handling), and protected pixels for the fixed frame/ribbon/rule. Save the exact master, masks, source assets and hashes privately; do not publish ignored assets without agreement. The logical separation is required; a firmware refactor is not required for this first pass.
+
+### Pass A — structural cleanup only (active next action)
+
+1. Obtain or verify the exact latest native preview and local header; keep a recoverable copy. Inspect the full panel and existing overlay bounds before editing. A screenshot is visual evidence, not proof of exact bytes.
+2. Increase the ribbon and title lettering to match the other banners in scale, weight and visual hierarchy, centred over the forecast panel.
+3. Remove the two blank rectangular strips immediately either side of the ribbon (human red markup). Restore continuous appropriate surrounding texture; do not leave white cut-outs or paste seams.
+4. Remove the stray cropped former cartouche lines/remnants at the top and bottom (human yellow markup). Preserve the legitimate current perimeter, corners and shared separators; do not erase the intended border.
+5. Retain the existing landscape composition, prose placeholder, decorative rule and overall layout. Do not intentionally redraw the landscape at this stage; only make locally necessary junction repairs. Use deterministic pixel operations/compositing for scaffold geometry and masks, with generated artwork only where genuinely useful for texture restoration. Do not regenerate the complete panel or dashboard.
+6. Present the corrected native panel and full dashboard for human review, alongside an enlarged inspection crop if useful. Check banner scale against neighbouring headings, continuity at both shoulders and top/bottom edges, no artifacts, correct four tones and zero changed pixels outside the authorised region. If a necessary repair falls outside the current overlay, stop and identify the exact scope before changing it; do not expand into neighbouring panels.
+7. On human approval of the candidate, encode/round-trip check and compile-check the intended local header, use the existing guarded OTA workflow and inspect the physical display. Lock the scaffold only after acceptance. Record the approved master/mask versions and hashes. Do not claim a build or physical test before evidence.
+
+### Pass B — scene refinement (only after scaffold acceptance)
+
+Work within the agreed illustration mask. Preserve the simplified composition and viewpoint; reduce congested dark areas and flat grey masses, use restrained line hatching/stippling, clarify the finch, nest/two eggs, path and river at actual size, and improve the unity of picture and prose through balanced tone and intentional edge transitions. Do not add objects or fill the prose space. The human judges aesthetic success; the AI checks protected pixels and native legibility. Retain the explicit forecast-unavailable placeholder until real data exists.
+
+### Pass C — variants and live data
+
+Only after the refined fine late-spring broken-cloud baseline is approved, create matching sunny, overcast and rainy/stormy scenes, then seasonal variants. Composite every variant through the same approved scaffold and masks; require exact equality of protected pixels, native four-tone previews and appropriate hardware checks. Implement live retrieval, selection and prose separately, preserving the locked layout. Reopen the scaffold only through an explicit human-approved revision, not incidentally in a variant.
+
+### Reuse for final garden/advisory panel
+
+After forecast completion, apply the same scaffold/content separation to the more ambitious garden/advisory panel: identify and approve invariant frame, ribbon, type and layout first, then define variable artwork and seasonal advice/hazard content regions and their selection logic. Do not design or change that panel now. Its detailed brief will be agreed when it becomes active.
 
 ## Native tile and source contract
 
