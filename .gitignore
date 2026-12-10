@@ -35,3 +35,5 @@ __pycache__/
 /include/almanac_v2.local.h
 
 /include/almanac_moon.local.h
+
+/include/almanac_forecast.local.h

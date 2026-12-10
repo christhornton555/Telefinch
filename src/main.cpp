@@ -42,6 +42,7 @@
 #error "Save include/almanac_moon.local.h before building revised almanac"
 #endif
 #include "almanac_moon.h"
+#include "almanac_forecast.h"
 #endif
 #ifndef TELEFINCH_LATITUDE
 #error "Set TELEFINCH_LATITUDE in secrets.h"
@@ -339,6 +340,7 @@ static void sampleAndDraw() {
     almanac_live::field(set12,348,310,465,333);
     almanac_live::candle(batteryStage);
     almanac_moon::draw(now);
+    almanac_forecast::draw(lastSample);
 #else
     snprintf(value,sizeof(value),reading.error?"--":"%.1f ~C",reading.temperature);
     almanac_live::field(value,128,177,230,205);
