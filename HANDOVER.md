@@ -1,11 +1,11 @@
 # Telefinch — handover
 
-**Updated:** 10 December 2026
+**Updated:** 15 December 2026
 **Stage:** Weather MVP delivered; engraved four-tone almanac running on hardware. Date, indoor/outdoor sensors, barometer, solar times, battery candle and lunar phase implemented and visually observed. Forecast artwork is work in progress; garden/advisory panel is the one remaining panel after forecast. 
-**State:** Last verified source revision before this documentation-only checkpoint: `128d4b74197f3b55c5e2473604c776157d5c6307` (forecast preview carousel). V1 four-state rotation and V2 stationary artwork physically tested; V3 stationary artwork supplied; in Telefinch 002 the human confirmed the supplied latest full-dashboard preview accurately represents the uploaded display, but the installed header hash has not been independently checked. Scaffold defects remain; V3 is not approved. Git source revision alone does not identify the ignored artwork or private configuration actually built. See local asset inventory below. No firmware changes in this handover update.
+**State:** The human approved the repaired forecast scaffold (Pass A) on the physical display in Telefinch 002 and chose its fine late-spring scene with broken cloud (15 April–31 May) as the reference for variants. The scaffold is locked. Early Pass B artwork drifted from the reference, so the human will produce high-resolution illustrations with a more controllable external tool. This checkpoint changes documentation only. The Pass A deployment instructions targeted `5c25af2bd62151ba82dac3f5ae9d70dfef73b312`; see FORECAST_PREVIEW.md for the supplied header hash. The hardware approval is user-reported; the local header and mask bytes were not independently inspected.
 
 ## Cold-start summary — read this first
-Read AGENTS.md, the current next action below, and FORECAST_PREVIEW.md. Earlier dated entries are historical checkpoints, not current instructions; later evidence supersedes earlier "pending" statements. Human owns aesthetic acceptance and hardware validation; AI supplies narrowly scoped code/assets and evidence. Do not repeat completed setup or generate new seasonal artwork before the baseline is approved.
+Read AGENTS.md, the current next action below, and FORECAST_PREVIEW.md. Earlier dated entries are historical checkpoints, not current instructions; later evidence supersedes earlier "pending" statements. Human owns aesthetic acceptance and hardware validation; AI supplies narrowly scoped code/assets and evidence. Do not repeat completed setup or reopen Pass A. Verify the exact approved local assets before integrating any new illustration.
 
 ## Completed work and remaining panels
 
@@ -24,7 +24,7 @@ Read AGENTS.md, the current next action below, and FORECAST_PREVIEW.md. Earlier 
 | Sunrise / sunset | Local calculation using configured coordinates and NTP time, AM/PM text; photos show live times | Approximate standard horizon, not independently accuracy-checked |
 | Candle | Six illustrations of finger-ring chamberstick, voltage-based charge estimate, no label; photographs show different candle heights | Exact percentage, critical cutoff/final refresh, long-term battery behaviour not independently verified |
 | Moon | Twelve illustrated phases, eight conventional captions; local astronomical calculation; host validation and actual new moon to thin waxing crescent transition photographed | All twelve hardware states not yet observed; approximate phase bins |
-| Forecast | Four V1 artworks deployed and photographed; V2 simplified fine-weather artwork deployed and photographed; V3 more engraved baseline prepared | **Current work in progress**; no live data, baseline not final |
+| Forecast | V1/V2 physically tested; Pass A scaffold accepted on hardware and its fine-weather scene chosen as the reference | **Pass B in progress**; external high-resolution artwork pending; no live forecast |
 | Garden / hazard | Existing panel and explicit placeholder preserved | **Only remaining panel after forecast**; implement seasonal advice and forecast-derived hazards separately |
 
 
@@ -58,9 +58,9 @@ Read AGENTS.md, the current next action below, and FORECAST_PREVIEW.md. Earlier 
 
 ## Next action — current priority
 
-1. Follow Pass A of the Telefinch 002 execution brief in FORECAST_PREVIEW.md: repair only the forecast scaffold (match banner and lettering scale; remove blank rectangles either side; remove cropped cartouche remnants above/below). The human confirmed the latest preview represents the physical display. Preserve current scene, placeholder, decorative rule and all other panels; verify exact local asset before editing. Review native preview, validate protected pixels and deploy/test with human acceptance before locking scaffold and masks.
-2. Only after scaffold acceptance, follow Pass B: refine the scene within the illustration mask for engraved texture, restrained tonal density, legibility of finch, two eggs, flowers, gateposts, path, river, hills and clouds, and unity with the prose area. Do not add objects or revert to dense V1 detail.
-3. Only when the human approves this late-spring (15 April–31 May) broken-cloud/fine-day baseline on hardware, develop the matching sunny, overcast and rainy/stormy variants; then extend across seasons. V1 variants are useful references, not the final library.
+1. Resume Pass B when the human supplies the new high-resolution illustrations. Use the accepted fine late-spring scene as the composition reference. Do not generate replacement artwork here unless explicitly asked. Start with the cloudy variant; complete one variant at a time.
+2. Verify the local Pass A master and illustration mask. Crop/resize the supplied art deterministically, convert it to the display's four tones and composite only inside that mask. Keep the ribbon, frame, prose placeholder, decorative rule and all other panels pixel-identical. Review the native 800 × 480 preview and get hardware approval before extending the set.
+3. Complete the matching late-spring weather set before other seasons. Reuse the viewpoint and landscape landmarks; do not reuse rejected or drifted artwork as the baseline.
 4. Implement live forecast data and concise in-theme text after the visual baseline is settled. No forecast API currently connected. See FORECAST_PREVIEW.md for agreed direction and local asset workflow.
 5. After the forecast, the only remaining functional panel in the current almanac design is the garden/seasonal advice and hazard cartouche. Complete it separately, applying the same scaffold-first approach before variable content; detailed brief deferred until forecast is finished. Other optional future enhancements are backlog, not prerequisites for completing the almanac.
 
@@ -208,7 +208,7 @@ See OTA.md and FORECAST_PREVIEW.md for detailed commands and asset-specific inst
 3. Use `tools/deploy_ota.ps1` (process-scoped execution-policy override), expected revision and expected mode. It checks clean main, pull result, origin/main equality and expected SHA, removes old binary, builds using pinned PlatformIO, checks OTA and display mode markers, rechecks tracked state and calls `tools/upload_ota.py`. The Python wrapper prompts for password and invokes matching Arduino espota.py in-process. Check physical outcome; no claims of deployment from a connector commit.
 4. Human photographs/reports actual screen and any regressions. Update handover at meaningful checkpoints, not every micro-iteration.
 
-Example, after downloading the V3 header into Downloads (replace DEVICE_IP and COMMIT_SHA with actual local IPv4 and intended source commit; never publish private values):
+Historical V3 deployment example (workflow reference only; V3 is not the approved Pass A asset). For new deployments substitute the actual candidate file and verified hash, the local device address and the intended current source commit; never publish private values:
 
 ```powershell
 git pull --ff-only

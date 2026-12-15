@@ -15,10 +15,11 @@ Current status and evidence are authoritative in HANDOVER.md. This is a lightwei
 - [x] Explore Quietly Organic alternatives; human chose engraved almanac instead.
 - [x] V1 four-image forecast carousel and simplified V2 hardware evaluation; V3 prepared.
 
+- [x] Pass A forecast scaffold repaired, accepted on the display and locked; see HANDOVER.md.
+
 ## Active — forecast panel only
-- [ ] Pass A: repair forecast scaffold (banner/title scale, blank shoulder rectangles, cropped top/bottom cartouche remnants); verify native protected pixels and hardware, approve and lock master/masks. See FORECAST_PREVIEW.md execution brief.
-- [ ] Pass B: refine fine late-spring broken-cloud illustration only within its mask; improve engraved texture, legibility, tonal balance and panel unity. Approve native/hardware baseline before additional variants.
-- [ ] Build matching sun, overcast and rain/storm variants, then other seasons (late spring = 15 Apr–31 May). Keep same viewpoint and invariant frame; test native four-tone output.
+- [ ] Pass B: receive external high-resolution art, starting with cloudy. Convert to native four-tone output and composite only inside the illustration mask. Compare protected pixels and review on hardware.
+- [ ] Complete matching sunny and rainy variants, then other seasons (late spring = 15 Apr–31 May). Keep the accepted viewpoint, landscape and fixed layout.
 - [ ] Implement real forecast retrieval/caching/expiry and concise deterministic prose, with appropriate artwork selection, data attribution and truthful unavailable state. See FORECAST_PREVIEW.md.
 - [ ] Verify forecast end to end without regressions in any completed panel.
 
