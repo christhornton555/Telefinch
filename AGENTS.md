@@ -15,5 +15,20 @@ This is a small, low-risk **lightweight Mule Method** experiment, not Clockseed-
 11. **Deployment and assets:** use guarded OTA scripts and exact intended revision, clean tracked tree, private config and correct ignored artwork hashes; back up replaced local assets. Verify physical output. Git source alone does not capture ignored asset bytes. No silent stashing, restoring or overwriting. See HANDOVER.md, OTA.md and FORECAST_PREVIEW.md.
 12. **Scaffold-first artwork:** for panels with varying content, separate invariant frame, banner/title geometry, ornament and layout from variable illustration and prose. Repair and approve the scaffold first; freeze its exact native pixels and define editable masks (including intentional overlap boundaries). Use deterministic cropping, masking and compositing for fixed geometry rather than regenerating it. Compare protected pixels before accepting each variant; review at native size and on hardware. Reopen the scaffold only by explicit agreement. Apply this pattern to forecast now and garden/advisory later; see FORECAST_PREVIEW.md for the active brief.
 13. **Adapt:** this document is guidance, not ritual. Follow the Mule principle: *the method must serve the work*.
+14. **Conversation retirement and cold-start:** When the human chooses to close a project chat, or when the AI notices the conversation is approaching a context limit, preserve a recoverable checkpoint in HANDOVER.md (or confirm that the current one is already accurate). Distinguish verified facts from reports, proposals and unresolved local/remote differences. **End the retiring chat with a ready-to-paste opening prompt for its successor as the final content**. The prompt should point to authoritative repository documents rather than duplicate mutable state, and must contain an explicit stop condition: the successor first reads and summarises the evidence, then **stops and awaits explicit human instruction before modifying files, building, deploying or taking further actions**. Do not treat orientation as approval to implement.
+
+## Suggested prompt for the next Telefinch conversation
+
+At closure, adapt the following prompt to the newly verified checkpoint and current focus; do not hardcode a chat number or stale task status. Provide the complete adapted prompt at the **end** of the retiring chat:
+
+> This conversation continues development of **Telefinch**. The authoritative repository is https://github.com/christhornton555/Telefinch.
+>
+> **First read:** `README.md`, `AGENTS.md`, `HANDOVER.md` and the current task-specific brief (currently `FORECAST_PREVIEW.md`). Consult `OTA.md` when deployment is relevant. Use the latest verified checkpoint in `HANDOVER.md` rather than treating older historical entries as live instructions.
+>
+> **Initial orientation only:** Summarise the current verified state, active focus, relevant constraints, outstanding decisions and the next bounded action. Distinguish what GitHub proves from local uncommitted source, ignored artwork/private configuration and firmware actually running on the device. Identify important discrepancies or missing evidence rather than guessing. Preserve approved panels and the existing one-panel-at-a-time boundary.
+>
+> **Stop condition:** After delivering the concise orientation summary and recommended next action, **stop and await my explicit instructions**. Do **not** edit files, run builds, generate or replace artwork, deploy firmware, initiate synchronisation or perform further implementation during orientation. If essential documents are missing or contradictory, explain the issue and stop without substituting assumptions.
+
+This is a lightweight handover convention, not permission to add extra approvals during ordinary authorised work. The repository documents remain authoritative; the prompt is an entry point, not a second copy of the handover.
 
 Mule Method context: https://github.com/christhornton555/mule-method
